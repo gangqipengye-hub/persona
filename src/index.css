@@ -1,0 +1,16 @@
+/* The boot sheet: what every screen needs before it can paint, and what / alone
+   paints with. Everything an inner route paints with lives in styles/route/, split
+   into one common sheet and one per route, each imported by the page that needs it.
+   The two cover sheets used to be here too. They are the largest block in this file
+   (53.96 kB of the 122.04 kB it weighed) and no first pixel uses a byte of them: a
+   cover exists only during a navigation, which cannot start until the curtain has
+   lifted. They are now injected by transitions/transitionSheet.ts, a module in the
+   entry's import graph so the request still starts on the first tick, and awaited by
+   the covered beat rather than the curtain -- the moment that actually paints them --
+   where a 272-selector overlay would otherwise be laid out bare. */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/effects.css';
+@import './styles/home.css';
+@import './styles/responsive-entry.css';

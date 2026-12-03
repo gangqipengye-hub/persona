@@ -1,0 +1,116 @@
+/* ============================================================
+   ROUTE SHEET, the 404 ONLY — see route/characters.css.
+
+   Generated once by .esbuild-tmp/56-v2.cjs from the six files this sheet used to be
+   (page-chrome / responsive-page-chrome / components / pages / settings / responsive-route), in
+   their order; edit it like any stylesheet now. The page module imports route/common.css first
+   and this file second, and the build keeps that order -- move either half and the cascade moves
+   with it.
+   ============================================================ */
+.notfound {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h) - var(--ticker-h) - 80px);
+}
+.notfound__stage {
+  position: relative;
+  z-index: 2;
+  width: min(620px, 100%);
+  padding: clamp(20px, 4vw, 40px) 0;
+}
+.notfound__eyebrow {
+  color: var(--c-primary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+.notfound h1 {
+  position: relative;
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(76px, 12vw, 170px);
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+}
+.notfound h1 span {
+  display: block;
+}
+.notfound h1 em {
+  display: inline-block;
+  color: var(--c-primary);
+  font-style: normal;
+  transform: skewX(-6deg);
+  text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+}
+.notfound__code {
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  right: -6%;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(160px, 26vw, 380px);
+  line-height: 1;
+  -webkit-text-stroke: 1px rgba(var(--c-fg-rgb), 0.09);
+}
+.notfound__stage > p {
+  max-width: 46ch;
+  margin-top: 20px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(var(--c-fg-rgb), 0.24);
+  color: rgba(var(--c-fg-rgb), 0.6);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.notfound__strips {
+  position: absolute;
+  right: 0;
+  top: 10%;
+  bottom: 8%;
+  width: 34%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  pointer-events: none;
+}
+.notfound__strips span {
+  height: clamp(8px, 1.2vw, 16px);
+  width: calc(28% + var(--strip) * 9%);
+  margin-left: auto;
+  background: rgba(var(--c-fg-rgb), 0.1);
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+  transform: translateX(calc((6 - var(--strip)) * 7px));
+}
+.notfound__strips span:nth-child(3n + 1) {
+  background: var(--c-primary);
+  opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+.notfound {
+      min-height: calc(100svh - var(--header-h) - var(--ticker-h) - 40px);
+    }
+.notfound h1 {
+      font-size: clamp(64px, 19vw, 110px);
+    }
+.notfound__code {
+      right: 0;
+      font-size: clamp(120px, 40vw, 220px);
+    }
+.notfound__strips {
+      display: none;
+    }
+.notfound__stage > p {
+      font-size: 13px;
+    }
+}

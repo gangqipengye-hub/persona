@@ -1,0 +1,1261 @@
+/* ------------------------------------------------------------------ *
+ * Transition overlay — shared frame
+ * ------------------------------------------------------------------ */
+
+.tr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  overflow: hidden;
+  pointer-events: auto;
+  contain: strict;
+}
+
+.tr {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  background: transparent;
+  pointer-events: none;
+  will-change: opacity;
+  isolation: isolate;
+}
+
+.tr-soft {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The scene takes over: the pointer reticle would compete with the transition type. */
+html.pc-transitioning .cursor-fx,
+html.pc-transitioning .cursor-fx__dot {
+  opacity: 0;
+}
+
+/* Idle ambience keeps running underneath the overlay on the GPU otherwise. */
+html.pc-transitioning .backdrop__grain,
+html.pc-transitioning .ticker__track,
+html.pc-transitioning .ticker__dot,
+html.pc-transitioning .main-menu__cursor-fill,
+html.pc-transitioning .char-stage__spark,
+html.pc-transitioning .char-stage__burst::before,
+html.pc-transitioning .char-stage__halo::before {
+  animation-play-state: paused !important;
+}
+
+.tr-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: var(--c-fg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tr-char {
+  display: inline-block;
+  font-style: normal;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.tr-cutline {
+  position: absolute;
+  z-index: 61;
+  top: 47%;
+  left: -6%;
+  width: 112%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 0 24px rgba(255, 255, 255, 0.5),
+    0 0 72px rgba(var(--c-primary-rgb), 0.55);
+  transform: rotate(-5.5deg) scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tr-soft__veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(var(--c-primary-rgb), 0.28), transparent 62%),
+    rgba(var(--c-bg-rgb), 0.94);
+  opacity: 0;
+}
+
+.tr-soft__veil span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: var(--c-muted);
+}
+
+.tr-soft__veil strong {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 64px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 0.9;
+  color: var(--c-fg);
+  text-shadow: 3px 3px 0 var(--c-primary);
+}
+
+/* ------------------------------------------------------------------ *
+ * Impact — expands from the real clicked button rect
+ * ------------------------------------------------------------------ */
+
+.tr-impact {
+  background: transparent;
+}
+
+.tr-impact__seed {
+  position: absolute;
+  z-index: 1;
+  left: -8vw;
+  top: -8vh;
+  width: 116vw;
+  height: 116vh;
+  background: linear-gradient(120deg, var(--c-primary) 0%, #ff3b32 46%, var(--c-secondary) 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.tr-impact__rays {
+  position: absolute;
+  z-index: 2;
+  left: var(--ox);
+  top: var(--oy);
+  width: 170vmax;
+  height: 170vmax;
+  margin: -85vmax 0 0 -85vmax;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tr-impact__rays svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tr-impact__ring {
+  position: absolute;
+  z-index: 3;
+  left: var(--ox);
+  top: var(--oy);
+  width: 76vmax;
+  height: 76vmax;
+  margin: -38vmax 0 0 -38vmax;
+  border: 1px solid rgba(var(--c-fg-rgb), 0.55);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 14px rgba(var(--c-primary-rgb), 0.1),
+    0 0 0 46px rgba(var(--c-fg-rgb), 0.035);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tr-impact__plate {
+  position: absolute;
+  inset: -6vh -4vw;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tr-impact__plate--white {
+  z-index: 4;
+  background: var(--c-fg);
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+}
+
+.tr-impact__plate--red {
+  z-index: 5;
+  background: var(--c-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+}
+
+.tr-impact__plate--black {
+  z-index: 6;
+  background: var(--c-bg);
+  clip-path: polygon(0 9%, 100% 0, 100% 100%, 0 100%);
+}
+
+.tr-impact__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(var(--c-primary-rgb), 0.22), transparent 54%),
+    linear-gradient(148deg, #0b0b0b 0%, #101010 52%, #080808 100%);
+  will-change: transform, opacity;
+}
+
+.tr-impact__joker {
+  position: absolute;
+  z-index: 0;
+  right: -7%;
+  bottom: -3%;
+  width: min(84vw, 1200px);
+  height: auto;
+  opacity: 0;
+  filter: contrast(1.06) saturate(0.94);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tr-impact__veil-grid {
+  position: absolute;
+  z-index: 1;
+  inset: -10%;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(var(--c-fg-rgb), 0.16) 1px, transparent 1.4px);
+  background-size: 15px 15px;
+  mask-image: radial-gradient(ellipse at 30% 30%, #000 0%, transparent 68%);
+  transform: rotate(-6deg);
+}
+
+.tr-impact__veil-slash {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  right: 6%;
+  width: 46vw;
+  height: 20vh;
+  background: var(--c-primary);
+  opacity: 0.9;
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  transform: rotate(-9deg) skewX(-6deg);
+}
+
+.tr-impact__veil::after {
+  content: 'SCENE 05 — CUT TO BLACK';
+  position: absolute;
+  top: 32px;
+  left: 40px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  color: rgba(var(--c-fg-rgb), 0.42);
+}
+
+.tr-impact__meta {
+  position: absolute;
+  z-index: 2;
+  right: clamp(20px, 4vw, 64px);
+  bottom: clamp(22px, 5vh, 54px);
+  left: clamp(20px, 4vw, 64px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.tr-impact__meta span:last-child {
+  color: var(--c-fg);
+}
+
+/* the bottom rows land on torn paper and hair, both of which are white */
+.tr-impact__meta,
+.tr-shatter__meta,
+.tr-diagonal__meta {
+  text-shadow: 0 1px 7px rgba(0, 0, 0, 0.82), 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.tr-impact__word {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tr-impact__word span {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(110px, 27vw, 420px);
+  line-height: 0.78;
+  letter-spacing: -0.02em;
+  color: var(--c-fg);
+  opacity: 0;
+  text-shadow:
+    7px 7px 0 var(--c-primary),
+    -2px -2px 0 rgba(0, 0, 0, 0.55);
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.2);
+  will-change: transform, opacity;
+}
+
+/* ------------------------------------------------------------------ *
+ * Shatter — designed polygon shards burst from origin
+ * ------------------------------------------------------------------ */
+
+.tr-shatter {
+  background: var(--c-bg);
+}
+
+.tr-shatter__panel {
+  position: absolute;
+  inset: -8vh -6vw;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.tr-shatter__panel--a {
+  z-index: 1;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 46px, rgba(0, 0, 0, 0.16) 46px 48px),
+    var(--c-primary);
+  clip-path: polygon(0 0, 63% 0, 49% 100%, 0 100%);
+}
+
+.tr-shatter__panel--b {
+  z-index: 2;
+  background:
+    radial-gradient(circle at 34% 62%, rgba(var(--c-primary-rgb), 0.4), transparent 50%),
+    #080808;
+  clip-path: polygon(38% 0, 100% 0, 100% 100%, 53% 100%);
+}
+
+.tr-shatter__panel--c {
+  z-index: 3;
+  background: var(--c-fg);
+  clip-path: polygon(67% 0, 74% 0, 62% 100%, 55% 100%);
+  opacity: 0.96;
+}
+
+.tr-shatter__flash {
+  position: absolute;
+  z-index: 4;
+  width: 46vmax;
+  height: 46vmax;
+  margin: -23vmax 0 0 -23vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.92) 10%,
+    rgba(var(--c-primary-rgb), 0.72) 28%,
+    rgba(var(--c-primary-rgb), 0.24) 48%,
+    transparent 68%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tr-shatter__svg {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+
+.tr-shatter__shard {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.tr-shatter__core {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.tr-shatter__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 62% 44%, rgba(var(--c-primary-rgb), 0.26), transparent 52%),
+    linear-gradient(162deg, #0a0a0a 0%, #131010 46%, #070707 100%);
+  will-change: transform, opacity;
+}
+
+.tr-shatter__cracks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tr-shatter__crack {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.tr-shatter__crack--hot {
+  stroke: rgba(var(--c-primary-rgb), 0.95);
+}
+
+.tr-shatter__target {
+  position: absolute;
+  z-index: 2;
+  width: clamp(46px, 4.8vw, 64px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px rgba(var(--c-primary-rgb), 0.6),
+    inset 0 0 0 4px rgba(7, 7, 7, 0.42);
+  pointer-events: none;
+}
+
+.tr-shatter__target::before {
+  content: '';
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  background: var(--c-primary);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.tr-shatter__target::after {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  border: 1px dashed rgba(255, 255, 255, 0.38);
+  border-radius: 50%;
+  animation: tr-shatter-spin 11s linear infinite;
+}
+
+@keyframes tr-shatter-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tr-shatter__slash {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tr-shatter__slash--one {
+  top: 8%;
+  left: -6%;
+  width: 62vw;
+  height: 13vh;
+  background: var(--c-primary);
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  transform: rotate(-7deg);
+  opacity: 0.92;
+}
+
+.tr-shatter__slash--two {
+  right: 8%;
+  bottom: 17%;
+  width: 30vw;
+  height: 7vh;
+  border: 1px solid rgba(var(--c-fg-rgb), 0.24);
+  transform: rotate(-7deg) skewX(-10deg);
+}
+
+.tr-shatter__guest {
+  position: absolute;
+  z-index: 2;
+  top: 9%;
+  left: 5%;
+  width: min(54vw, 720px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tr-shatter__guest img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.62));
+}
+
+.tr-shatter__guest-tag {
+  position: absolute;
+  top: -12px;
+  left: 18px;
+  padding: 3px 8px 4px;
+  background: var(--c-accent);
+  color: #101010;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+
+.tr-shatter__veil::before {
+  content: 'FRAME BREAK / 24 FPS';
+  position: absolute;
+  top: 30px;
+  right: 38px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  color: rgba(var(--c-fg-rgb), 0.4);
+}
+
+.tr-shatter__meta {
+  position: absolute;
+  z-index: 3;
+  right: clamp(20px, 4vw, 64px);
+  bottom: clamp(22px, 5vh, 50px);
+  left: clamp(20px, 4vw, 64px);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.tr-shatter__meta span:last-child {
+  color: var(--c-fg);
+}
+
+.tr-shatter__word {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tr-shatter__word span {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 20vw, 340px);
+  line-height: 0.8;
+  white-space: nowrap;
+  color: var(--c-fg);
+  opacity: 0;
+  letter-spacing: -0.01em;
+  text-shadow:
+    6px 6px 0 var(--c-primary),
+    -12px -8px 0 rgba(var(--c-primary-rgb), 0.24);
+  -webkit-text-stroke: 1px rgba(var(--c-bg-rgb), 0.4);
+  will-change: transform, opacity;
+}
+
+/* ------------------------------------------------------------------ *
+ * Diagonal — seven shifted bands sweeping across
+ * ------------------------------------------------------------------ */
+
+.tr-diagonal {
+  background: transparent;
+}
+
+.tr-diagonal__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 20% 24%, rgba(var(--c-primary-rgb), 0.18), transparent 56%),
+    #0a0a0a;
+}
+
+.tr-diagonal__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(var(--c-fg-rgb), 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--c-fg-rgb), 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 10%, transparent 74%);
+}
+
+.tr-diagonal__stripe {
+  position: absolute;
+  top: -8vh;
+  height: 116vh;
+  clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
+  will-change: transform;
+}
+
+.tr-diagonal__stripe-code {
+  position: absolute;
+  bottom: 16vh;
+  left: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  writing-mode: vertical-rl;
+  color: var(--c-fg);
+  opacity: 0.6;
+  mix-blend-mode: difference;
+  transform: translateX(-50%);
+}
+
+.tr-diagonal__hairline {
+  position: absolute;
+  top: -8vh;
+  width: 1px;
+  height: 116vh;
+  background: rgba(var(--c-fg-rgb), 0.34);
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+
+.tr-diagonal__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  opacity: 0;
+  background:
+    linear-gradient(96deg, rgba(8, 8, 8, 0.97) 0%, rgba(15, 10, 10, 0.94) 58%, rgba(8, 8, 8, 0.98) 100%);
+  will-change: transform, opacity;
+}
+
+.tr-diagonal__veil::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-image: radial-gradient(rgba(var(--c-fg-rgb), 0.14) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(100deg, #000 0%, transparent 62%);
+}
+
+.tr-diagonal__veil-slash {
+  position: absolute;
+  top: -18%;
+  right: 16%;
+  width: 17vw;
+  height: 136%;
+  background: var(--c-primary);
+  opacity: 0.85;
+  clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%);
+  transform: rotate(4deg);
+}
+
+/* echo slashes: two thin blades that trail the main red cut */
+.tr-diagonal__slash {
+  position: absolute;
+  top: -18%;
+  height: 136%;
+  clip-path: polygon(24% 0, 100% 0, 76% 100%, 0 100%);
+  transform: rotate(4deg);
+  will-change: transform;
+}
+
+.tr-diagonal__slash--thin {
+  right: 33.5%;
+  width: 2.4vw;
+  background: var(--c-fg);
+  opacity: 0.9;
+}
+
+.tr-diagonal__slash--hair {
+  right: 37.5%;
+  width: 0.7vw;
+  background: var(--c-accent);
+  opacity: 0.75;
+}
+
+/* oversized outlined kanji watermark behind the route word */
+.tr-diagonal__ghost {
+  position: absolute;
+  top: -16%;
+  right: 0;
+  bottom: 16%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(170px, 26vw, 400px);
+  line-height: 1;
+  transform: rotate(-8deg);
+  -webkit-text-stroke: 1.5px rgba(var(--c-fg-rgb), 0.17);
+  will-change: transform, opacity;
+}
+
+/* white print ribbon across the lower third — the tilt lives on the wrapper so
+   GSAP can slide the inner ribbon with a composited transform */
+.tr-diagonal__band-rot {
+  position: absolute;
+  z-index: 1;
+  right: -8%;
+  bottom: 24%;
+  left: -8%;
+  height: clamp(30px, 4.4vh, 46px);
+  transform: rotate(-4deg);
+}
+
+.tr-diagonal__band {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-fg);
+  clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%);
+  will-change: transform;
+}
+
+.tr-diagonal__band span {
+  color: #0b0b0b;
+  font-size: clamp(11px, 1.1vw, 15px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+
+.tr-diagonal__corner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(90px, 12vw, 190px);
+  height: clamp(70px, 10vh, 130px);
+  background: var(--c-primary);
+  clip-path: polygon(0 100%, 100% 100%, 0 0);
+  opacity: 0.92;
+  will-change: transform, opacity;
+}
+
+.tr-diagonal__spark {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  right: 6%;
+  width: clamp(72px, 10vw, 152px);
+  height: auto;
+  opacity: 0;
+  filter: invert(1) drop-shadow(0 0 18px rgba(var(--c-accent-rgb), 0.55));
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tr-diagonal__word {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 6vw;
+  pointer-events: none;
+}
+
+.tr-diagonal__word span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(30px, min(13vw, calc(96vw / var(--tr-chars, 8))), 190px);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  color: var(--c-fg);
+  text-shadow: 5px 5px 0 var(--c-primary);
+  will-change: transform, opacity;
+}
+
+.tr-diagonal__meta {
+  position: absolute;
+  right: clamp(20px, 4vw, 64px);
+  bottom: clamp(22px, 5vh, 50px);
+  left: clamp(20px, 4vw, 64px);
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.tr-diagonal__meta span:last-child {
+  color: var(--c-fg);
+}
+
+/* ------------------------------------------------------------------ *
+ * SNS — a phone cuts in, the notification opens into a red pull
+ * ------------------------------------------------------------------ */
+
+.tr-sns {
+  background: #080808;
+}
+
+.tr-sns__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 76% 58%, rgba(var(--c-primary-rgb), 0.24), transparent 46%),
+    linear-gradient(118deg, #070707 0%, #121010 52%, #060606 100%);
+  will-change: opacity;
+}
+
+.tr-sns__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    118deg,
+    transparent 0 74px,
+    rgba(var(--c-fg-rgb), 0.05) 74px 75px
+  );
+  mask-image: linear-gradient(100deg, #000, transparent 64%);
+  -webkit-mask-image: linear-gradient(100deg, #000, transparent 64%);
+}
+
+.tr-sns__plate {
+  position: absolute;
+  inset: -6vh -6vw;
+  z-index: 2;
+  opacity: 0;
+  background:
+    linear-gradient(102deg, #9e0c14 0%, var(--c-primary) 44%, #f02a22 100%);
+  clip-path: polygon(0 3%, 100% 0, 100% 97%, 2% 100%);
+  transform-origin: 72% 62%;
+  will-change: transform, opacity;
+}
+
+.tr-sns__plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.32) 1.2px, transparent 1.8px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse at 84% 26%, #000 0%, transparent 46%);
+  -webkit-mask-image: radial-gradient(ellipse at 84% 26%, #000 0%, transparent 46%);
+}
+
+.tr-sns__slab {
+  position: absolute;
+  z-index: 3;
+  left: -8vw;
+  bottom: -14vh;
+  width: 116vw;
+  height: 38vh;
+  background:
+    repeating-linear-gradient(112deg, transparent 0 58px, rgba(var(--c-fg-rgb), 0.05) 58px 59px),
+    #080808;
+  clip-path: polygon(0 22%, 100% 0, 100% 78%, 0 100%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tr-sns__slab span {
+  position: absolute;
+  left: clamp(18px, 4vw, 64px);
+  bottom: 26%;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(var(--c-fg-rgb), 0.52);
+}
+
+.tr-sns__phone {
+  position: absolute;
+  z-index: 4;
+  right: clamp(-88px, -4vw, -20px);
+  bottom: -7vh;
+  width: min(52vw, 760px);
+  height: auto;
+  opacity: 0;
+  transform-origin: 62% 56%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tr-sns__toast {
+  position: absolute;
+  z-index: 6;
+  top: clamp(96px, 13vh, 150px);
+  right: clamp(24px, 6vw, 110px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 10px;
+  background: var(--c-fg);
+  color: #0a0a0a;
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 3% 100%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tr-sns__toast i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  box-shadow: 0 0 0 4px rgba(var(--c-primary-rgb), 0.22);
+}
+
+.tr-sns__toast strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.tr-sns__toast em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: rgba(10, 10, 10, 0.62);
+}
+
+.tr-sns__card {
+  position: absolute;
+  z-index: 5;
+  top: clamp(150px, 23vh, 320px);
+  left: clamp(18px, 6vw, 110px);
+  width: min(56vw, 880px);
+  padding: clamp(16px, 2.4vw, 32px) clamp(18px, 3vw, 42px) clamp(16px, 2.2vw, 28px);
+  background: #090909;
+  clip-path: polygon(0 5%, 100% 0, 97% 94%, 0 100%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tr-sns__card::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: var(--c-primary);
+}
+
+.tr-sns__card::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border: 1px solid rgba(var(--c-fg-rgb), 0.16);
+  clip-path: polygon(0 5%, 100% 0, 97% 94%, 0 100%);
+  pointer-events: none;
+}
+
+.tr-sns__card-head,
+.tr-sns__card-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(var(--c-fg-rgb), 0.5);
+}
+
+.tr-sns__card-head span:last-child {
+  color: var(--c-primary);
+}
+
+.tr-sns__word {
+  position: relative;
+  z-index: 2;
+  padding: clamp(6px, 1.4vh, 16px) 0 clamp(8px, 1.4vh, 16px);
+  overflow: hidden;
+}
+
+.tr-sns__word span {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 11.6vw, 168px);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--c-fg);
+  text-shadow: 5px 5px 0 var(--c-primary);
+}
+
+.tr-sns__to {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: clamp(10px, 1.6vh, 18px);
+  text-transform: uppercase;
+}
+
+.tr-sns__to i {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--c-primary);
+}
+
+.tr-sns__to strong {
+  font-family: var(--font-display);
+  font-size: clamp(15px, 1.9vw, 24px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--c-fg);
+}
+
+.tr-sns__to em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(var(--c-fg-rgb), 0.42);
+}
+
+.tr-sns__meta {
+  position: absolute;
+  z-index: 7;
+  top: clamp(20px, 3vh, 34px);
+  right: clamp(18px, 4vw, 64px);
+  left: clamp(18px, 4vw, 64px);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(var(--c-fg-rgb), 0.46);
+}
+
+.tr-sns__meta span:last-child {
+  color: var(--c-fg);
+}
+
+/* ------------------------------------------------------------------ *
+ * Small-screen tuning
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 760px) {
+  .tr-impact__word span,
+  .tr-shatter__word span {
+    text-shadow: 4px 4px 0 var(--c-primary);
+  }
+
+  .tr-impact__meta,
+  .tr-shatter__meta,
+  .tr-diagonal__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+
+  .tr-impact__veil::after,
+  .tr-shatter__veil::before {
+    display: none;
+  }
+
+  .tr-diagonal__veil-slash {
+    width: 26vw;
+    right: 6%;
+  }
+
+  .tr-shatter__guest {
+    top: 8%;
+    left: -3%;
+    width: 86vw;
+  }
+
+  .tr-shatter__guest-tag {
+    left: 12px;
+    font-size: 8px;
+  }
+
+  .tr-diagonal__spark {
+    top: 7%;
+    right: 4%;
+    width: 82px;
+  }
+
+  .tr-sns__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+
+  .tr-sns__toast {
+    top: 96px;
+    right: 5vw;
+    padding: 7px 10px 8px;
+  }
+
+  .tr-sns__toast strong {
+    font-size: 13px;
+  }
+
+  .tr-sns__toast em {
+    font-size: 8px;
+    letter-spacing: 0.14em;
+  }
+
+  .tr-sns__card {
+    padding: 14px 16px 16px;
+  }
+
+  .tr-sns__card::before {
+    width: 4px;
+  }
+
+  .tr-sns__card-head,
+  .tr-sns__card-foot {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+  }
+
+  .tr-sns__word {
+    padding: 8px 0 10px;
+  }
+
+  .tr-sns__word span {
+    font-size: 72px;
+    text-shadow: 4px 4px 0 var(--c-primary);
+  }
+
+  .tr-sns__to strong {
+    font-size: 16px;
+  }
+
+  .tr-sns__slab span {
+    letter-spacing: 0.22em;
+  }
+}
+
+/* Portrait tablets and phones share the problem the 16:9 desktop cover avoids:
+   the three bands of the IMPACT composition drift apart into islands. Sizing off
+   the viewport height keeps the tear strip the same shape at 768 and 390, and
+   centring it on the face (which sits at 56.5% of the strip's own width) keeps
+   the eyes on the optical middle of either screen. */
+@media (max-aspect-ratio: 1.2) {
+  .tr-impact__veil-slash {
+    top: 6%;
+    right: -14%;
+    width: 128vw;
+    height: 15vh;
+    transform: rotate(-11deg) skewX(-8deg);
+  }
+
+  .tr-impact__word {
+    padding-bottom: 8vh;
+  }
+
+  .tr-impact__joker {
+    left: calc(50% - 63vh);
+    right: auto;
+    bottom: 0;
+    width: 111vh;
+    max-width: none;
+  }
+}
+
+@media (max-aspect-ratio: 1.2) {
+  .tr-sns__card {
+    top: 22%;
+    left: 4vw;
+    width: 90vw;
+  }
+
+  /* the phone is the only thing that can hold the lower half of a tall screen,
+     and it has to be sized off the viewport height to do that at both 390 and
+     768; its own centre sits at 60% of the width, so the placement is inverted
+     from there rather than from the element edge */
+  .tr-sns__phone {
+    left: calc(60vw - 30.5vh);
+    right: auto;
+    bottom: -1%;
+    width: 61vh;
+    max-width: none;
+  }
+}
+
+/* Landscape 16:9 only. Both covers put their whole graphic mass right of centre
+   and read as black-on-black down the left edge at 1920 (measured: the 0-17%
+   band sits at 1.4% lit pixels for IMPACT, 5.8% for DIAGONAL).
+   DIAGONAL: the veil gradient sat at 0.97 across the leftmost 16vw of --c-bg and
+   swallowed the stripe layer underneath; releasing it lets the white/red panels
+   read as structure, and moving the kanji watermark left brackets the wordmark
+   instead of stacking everything on one side.
+   Tall viewports already carry their art across the frame, hence the scope. */
+@media (min-aspect-ratio: 1.2) {
+  /* IMPACT: the 420px cap on the wordmark is what leaves the left edge empty at
+     1920 — "CUT" measured 292..1552 inside a 1920 frame, so the whole 0-17% band
+     held nothing but the 10px scene label. Lifting the cap lets the type fill the
+     frame instead of adding an object to balance the frame. */
+  .tr-impact__word span {
+    font-size: clamp(150px, 30vw, 560px);
+  }
+
+  .tr-diagonal__veil {
+    background:
+      linear-gradient(
+        96deg,
+        rgba(8, 8, 8, 0.5) 0%,
+        rgba(9, 8, 8, 0.66) 13%,
+        rgba(12, 9, 9, 0.9) 27%,
+        rgba(15, 10, 10, 0.965) 45%,
+        rgba(8, 8, 8, 0.98) 100%
+      );
+  }
+
+  .tr-diagonal__ghost {
+    top: -12%;
+    right: auto;
+    bottom: 26%;
+    left: -3%;
+    width: 44%;
+    font-size: clamp(190px, 24vw, 430px);
+    color: rgba(var(--c-fg-rgb), 0.04);
+    -webkit-text-stroke: 2px rgba(var(--c-fg-rgb), 0.3);
+  }
+
+  .tr-diagonal__corner {
+    width: 15vw;
+    height: 17vh;
+  }
+}

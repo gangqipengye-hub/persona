@@ -1,0 +1,37 @@
+{
+  "name": "phantom-cut",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PHANTOM CUT - a fan-made Persona 5 x CLANNAD interactive theme",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "fonts:sync": "node scripts/prune-fonts.mjs",
+    "test:e2e": "playwright test",
+    "test:visual": "node scripts/visual-check.mjs",
+    "test:effects": "node scripts/effects-check.mjs",
+    "test:evidence": "node scripts/evidence.mjs",
+    "test:deploy": "node scripts/deploy-check.mjs",
+    "test:perf": "node scripts/perf-check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/dela-gothic-one": "^5.3.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "framer-motion": "^12.23.24",
+    "gsap": "^3.15.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.7"
+  }
+}

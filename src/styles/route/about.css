@@ -1,0 +1,489 @@
+/* ============================================================
+   ROUTE SHEET, /about ONLY — see route/characters.css.
+
+   Generated once by .esbuild-tmp/56-v2.cjs from the six files this sheet used to be
+   (page-chrome / responsive-page-chrome / components / pages / settings / responsive-route), in
+   their order; edit it like any stylesheet now. The page module imports route/common.css first
+   and this file second, and the build keeps that order -- move either half and the cascade moves
+   with it.
+   ============================================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(22px, 3.4vw, 54px);
+  align-items: stretch;
+}
+.about-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.about-figure__frame {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--c-fg-rgb), 0.16);
+  clip-path: polygon(0 2%, 96% 0, 100% 97%, 4% 100%);
+  isolation: isolate;
+}
+.about-figure__frame::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 52%, rgba(5, 5, 5, 0.68)),
+    linear-gradient(120deg, rgba(var(--c-primary-rgb), 0.26), transparent 56%);
+  pointer-events: none;
+}
+.about-figure__frame::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 12%;
+  left: -10%;
+  width: 120%;
+  height: 2px;
+  background: var(--c-primary);
+  transform: rotate(-9deg);
+  opacity: 0.8;
+}
+.about-figure__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  filter: grayscale(0.35) contrast(1.08);
+  transition: transform 0.9s var(--ease-expo);
+}
+.about-figure:hover .about-figure__frame img {
+  transform: scale(1.035);
+}
+.about-figure__grain {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0.7px, transparent 1px);
+  background-size: 6px 6px;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+}
+.about-figure__tag {
+  position: absolute;
+  z-index: 4;
+  left: max(16px, 4.2%);
+  bottom: 12px;
+  padding: 5px 9px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  transform: rotate(-1.5deg);
+}
+.about-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(var(--c-fg-rgb), 0.36);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.about-figure figcaption span:last-child {
+  color: rgba(var(--c-primary-rgb), 0.7);
+}
+.about-manifesto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3.4vw, 50px);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(17, 17, 17, 0.08) 1px, transparent 1.4px) 0 0 / 12px 12px,
+    var(--paper);
+  color: var(--paper-ink);
+  clip-path: polygon(0 0, 100% 1.2%, 98.5% 100%, 0 98.4%);
+  box-shadow: 18px 22px 0 rgba(0, 0, 0, 0.24);
+}
+.about-manifesto::after {
+  content: '“';
+  position: absolute;
+  right: 22px;
+  top: 10px;
+  color: rgba(var(--c-primary-rgb), 0.16);
+  font-family: var(--font-serif);
+  font-size: 180px;
+  line-height: 1;
+  pointer-events: none;
+}
+.about-eyebrow {
+  color: var(--c-primary);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+}
+.about-manifesto .about-eyebrow {
+  color: var(--c-primary);
+}
+.about-manifesto__lead {
+  position: relative;
+  z-index: 1;
+  margin-top: 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.5vw, 23px);
+  font-weight: 600;
+  line-height: 1.62;
+  letter-spacing: 0.01em;
+}
+.about-signature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(17, 17, 17, 0.2);
+}
+.about-signature__mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  transform: rotate(-3deg);
+}
+.about-signature span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.about-signature strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.about-signature i {
+  color: rgba(17, 17, 17, 0.5);
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+.about-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: auto;
+  padding-top: 22px;
+  color: rgba(17, 17, 17, 0.6);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.about-index span {
+  display: inline-flex;
+  gap: 7px;
+}
+.about-index i {
+  color: var(--c-primary);
+  font-style: normal;
+  font-weight: 700;
+}
+.about-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(28px, 5vh, 60px);
+  padding: clamp(26px, 4vw, 54px);
+  background:
+    linear-gradient(120deg, rgba(var(--c-primary-rgb), 0.16), transparent 48%),
+    rgba(var(--c-bg-rgb), 0.5);
+  border-top: 1px solid rgba(var(--c-primary-rgb), 0.5);
+  border-bottom: 1px solid rgba(var(--c-fg-rgb), 0.14);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 32px) 100%, 0 100%);
+}
+.about-band__quote p {
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.5vw, 54px);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: 0.01em;
+}
+.about-band__quote p em {
+  color: var(--c-primary);
+  font-style: normal;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.about-band__jp {
+  display: block;
+  margin-top: 18px;
+  color: rgba(var(--c-fg-rgb), 0.28);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+.about-band__method ol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.about-band__method li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(var(--c-fg-rgb), 0.12);
+}
+.about-band__method li > span {
+  color: var(--c-primary);
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.about-band__method li p {
+  color: var(--c-note);
+  font-size: var(--fs-note);
+  line-height: 1.55;
+}
+.about-band__method li strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--c-fg);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.about-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 42px);
+  margin-top: clamp(28px, 5vh, 58px);
+  padding-top: clamp(20px, 3vh, 32px);
+  border-top: 1px solid rgba(var(--c-fg-rgb), 0.16);
+}
+.about-ledger__col {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+.about-ledger__col p {
+  color: var(--c-note);
+  font-size: var(--fs-note);
+  line-height: 1.68;
+  /* The other routes' prose already carries a ch cap (gallery 64ch, projects 70ch); this column had
+     none, so the 1920 cap added in round 67 widened it from 409px to 517px instead of leaving it put.
+     Measured after the cap: 393px at both 1440 and 1920, i.e. the line length is now a property of the
+     text rather than of the screen, and 66ch lands inside the 45-75 character range prose wants. */
+  max-width: 66ch;
+}
+.about-ledger__col dl {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+.about-ledger__col dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(var(--c-fg-rgb), 0.1);
+}
+.about-ledger__col dt {
+  color: rgba(var(--c-fg-rgb), 0.3);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+.about-ledger__col dd {
+  color: var(--c-note);
+  font-size: var(--fs-note);
+  letter-spacing: 0.06em;
+  text-align: right;
+}
+.about-ledger__col--references ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.about-ledger__col--references a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 2px 10px;
+  padding: 7px 8px;
+  border: 1px solid rgba(var(--c-fg-rgb), 0.1);
+  color: rgba(var(--c-fg-rgb), 0.62);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.about-ledger__col--references a span {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.about-ledger__col--references a i {
+  grid-column: 1;
+  color: rgba(var(--c-fg-rgb), 0.3);
+  font-size: 7px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+}
+.about-ledger__col--references a svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 13px;
+  height: 13px;
+  color: var(--c-primary);
+}
+.about-ledger__col--references a:hover {
+  border-color: var(--c-primary);
+  background: rgba(var(--c-primary-rgb), 0.08);
+  color: var(--c-fg);
+}
+.about-ledger__small {
+  color: var(--c-note) !important;
+  font-size: var(--fs-note) !important;
+  line-height: 1.6 !important;
+}
+.about-contact {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  margin-top: clamp(30px, 5vh, 64px);
+  padding: clamp(26px, 4vw, 48px);
+  background:
+    linear-gradient(120deg, rgba(var(--c-primary-rgb), 0.18), transparent 55%),
+    rgba(var(--c-bg-rgb), 0.4);
+  border: 1px solid rgba(var(--c-fg-rgb), 0.12);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 26px) 100%, 0 100%);
+}
+.about-contact h2 {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(33px, 4.6vw, 72px);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: 0.01em;
+}
+.about-contact h2 em {
+  color: var(--c-primary);
+  font-style: normal;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.about-contact__mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 6px;
+  border-bottom: 2px solid var(--c-primary);
+  color: var(--c-fg);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.8vw, 26px);
+  letter-spacing: 0.02em;
+  transition: color 0.2s ease, gap 0.3s var(--ease-expo);
+}
+.about-contact__mail svg {
+  width: 18px;
+  height: 18px;
+  color: var(--c-primary);
+}
+.about-contact__mail:hover {
+  color: var(--c-primary);
+  gap: 18px;
+}
+.about-contact__coords {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  color: rgba(var(--c-fg-rgb), 0.22);
+  font-size: 7px;
+  letter-spacing: 0.2em;
+}
+
+@media (max-width: 1024px) {
+.about-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+    }
+.about-figure__frame {
+      flex: none;
+      height: clamp(320px, 48vh, 440px);
+      min-height: 0;
+    }
+.about-band {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+      padding: clamp(22px, 4vw, 38px);
+    }
+.about-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+.about-contact {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+}
+
+@media (max-width: 900px) {
+.about-contact__mail {
+      font-size: clamp(15px, 2.6vw, 22px);
+    }
+.about-contact__coords {
+      display: none;
+    }
+}
+
+@media (max-width: 760px) {
+.about-ledger {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+.about-band {
+      margin-top: 24px;
+      padding: 20px;
+    }
+.about-band__quote p {
+      font-size: clamp(25px, 6.4vw, 34px);
+    }
+.about-contact {
+      margin-top: 26px;
+      padding: 20px;
+    }
+.about-contact__mail {
+      font-size: 15px;
+      gap: 8px;
+    }
+}
+
+@media (max-width: 560px) {
+.about-figure__frame {
+      height: 300px;
+    }
+.about-manifesto {
+      padding: 18px;
+    }
+.about-manifesto__lead {
+      font-size: clamp(19px, 5vw, 24px);
+    }
+.about-contact h2 {
+      font-size: clamp(30px, 9vw, 44px);
+    }
+}
+
+@media (max-width: 420px) {
+.about-figure__frame {
+      height: 260px;
+    }
+}

@@ -1,0 +1,77 @@
+:root {
+  --c-primary: #d71920;
+  --c-primary-rgb: 215, 25, 32;
+  --c-secondary: #810c16;
+  --c-secondary-rgb: 129, 12, 22;
+  --c-accent: #f5c400;
+  --c-accent-rgb: 245, 196, 0;
+  --c-bg: #101010;
+  --c-bg-rgb: 16, 16, 16;
+  --c-fg: #ffffff;
+  --c-fg-rgb: 255, 255, 255;
+  --c-on-primary: #ffffff;
+  --c-surface: #1c1c1c;
+  --c-surface-2: #262626;
+  --c-line: rgba(255, 255, 255, 0.18);
+  --c-muted: #9a9a9a;
+  --c-halftone: rgba(255, 255, 255, 0.22);
+  --c-primary-glow: rgba(215, 25, 32, 0.35);
+  --halftone-strength: 28;
+  --grain-opacity: 0.075;
+  --anim-speed: 1;
+  --px: 0;
+  --py: 0;
+
+  --paper: #f1ece2;
+  --paper-2: #ded7c9;
+  --paper-ink: #111111;
+  --paper-muted: #6b655c;
+
+  --font-display: 'Dela Gothic One', 'Zen Kaku Gothic New', 'Microsoft YaHei', sans-serif;
+  --font-condensed: 'Zen Kaku Gothic New', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+
+  --header-h: 78px;
+  --ticker-h: 38px;
+  --gutter: clamp(20px, 3.6vw, 64px);
+  --page-max: 1600px;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-hard: 10px 10px 0 rgba(0, 0, 0, 0.28);
+
+  /* Prose legibility floor, from a census of the rendered DOM (68-legibility.log): eight rules painted
+     sentences of 58-308 characters at 8-11.5px with alpha 0.28-0.48. Over --c-bg a 0.28 white
+     composites to #535353 -- 2.5:1 against #101010, well under the 4.5:1 the WCAG normal-text line
+     asks for -- and 9px Latin has a 4.6px x-height. A 7px tracked label is a design decision; the
+     same 7px on a sentence is a defect, so the floor is keyed to what the element says, which is what
+     the gate checks. --c-note composites to #aeaeae over --c-bg = 8.5:1. */
+  --fs-note: 12px;
+  --c-note: rgba(var(--c-fg-rgb), 0.66);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-h: 62px;
+    --ticker-h: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --header-h: 56px;
+    --ticker-h: 30px;
+    --gutter: 18px;
+  }
+}
+
+/* 1920 and wider. The cap that keeps a 1440 line length readable leaves 160px of dead margin
+   per side at 1920, and because the header is full-bleed with only --gutter to position it, the
+   logo's left edge and the hero title's stop agreeing -- 64px against 224px. Widening the cap
+   closes both: 40px outside, 64px inside, so the columns line up the way they do at 1440. */
+@media (min-width: 1700px) {
+  :root {
+    --page-max: 1840px;
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101010" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="PHANTOM CUT — a fan-made Persona 5 × CLANNAD interactive theme with three page transitions, a layered character stage, a promo cut and an editable contact sheet."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>PHANTOM CUT — 心之怪盗团 × CLANNAD</title>
+    <style>
+      html, body { margin: 0; background: #101010; color: #fff; }
+      #boot-fallback { position: fixed; inset: 0; display: grid; place-items: center; background: #101010; z-index: 99999; }
+      #boot-fallback span { font: 700 13px/1 monospace; letter-spacing: .4em; color: #d71920; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot-fallback"><span>LOADING CUT</span></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
