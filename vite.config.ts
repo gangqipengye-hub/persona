@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -38,6 +39,7 @@ function preloadFirstPaintFonts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
+        if (!ctx.path.endsWith('/index.html') && ctx.path !== '/') return [];
         const bundle = ctx.bundle;
         if (!bundle) return [];
         const tags = FIRST_PAINT_FONTS.flatMap((name) => {
@@ -84,7 +86,13 @@ export default defineConfig({
   },
   build: {
     target: 'es2020',
-    rollupOptions: { output: { manualChunks: vendorChunk } },
+    rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        portfolio: fileURLToPath(new URL('./portfolio.html', import.meta.url)),
+      },
+      output: { manualChunks: vendorChunk },
+    },
     // Keep webfonts as separate hashed files. Inlined they ride inside the
     // render-blocking stylesheet and are re-downloaded every time its hash
     // changes; as files the browser fetches only the subsets a glyph needs.

@@ -11,3 +11,12 @@ Persona 5 × CLANNAD 同人互动网站，使用 React、TypeScript、Vite 和 G
 ## 素材与许可
 
 原创程序代码采用 MIT 许可。依赖沿用各自许可。第三方角色、图像、配音和剪辑素材不包含在代码许可内。完整视觉和声音效果可在在线演示中体验。如持有已获授权的素材包，可将其中的 `public/media/` 和 `src/assets/images/` 复制到同名目录后重新构建。
+
+## 通用个人作品集
+
+此分支加了独立入口 `/portfolio.html`，原来的 PHANTOM CUT 入口仍然是 `/`。通用版保留红黑斜切导航和轻量页面切换，不依赖原版第三方角色图、音乐或视频。
+
+1. 打开 [`src/portfolio/portfolio.config.ts`](src/portfolio/portfolio.config.ts) 改名字、一句话介绍、简介与主题强调色。
+2. 修改或增删 `projects`；每张卡支持摘要、标签、可选封面和多个 HTTPS 链接。封面放在 `public/assets/`，配置例如 `image: { src: 'assets/work.webp', alt: '作品截图' }`；留空或加载失败会显示字母封面。
+3. 想显示联系方式就填 `contact`，支持 HTTPS 和 `mailto:`；空栏目不出现在页面和导航。不要把不想公开的联系方式、私人仓库或凭据填到配置。
+4. `npm ci`，再用 `npm run dev` 打开终端显示的本地地址并加 `/portfolio.html`；`npm run build` 同时生成两个入口。用支持静态文件的站点部署 `dist/`，访问 `portfolio.html` 即可；本分支不会自动覆盖原演示。
