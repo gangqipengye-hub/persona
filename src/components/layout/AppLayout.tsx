@@ -192,7 +192,7 @@ export default function AppLayout() {
       <FilterDefs />
       <ParticleField />
       <CursorFx />
-      <SiteHeader onOpenIndex={openIndex} />
+      <SiteHeader indexOpen={indexOpen} onOpenIndex={openIndex} />
       <div className="app__progress" aria-hidden="true">
         <span ref={progressRef} />
       </div>

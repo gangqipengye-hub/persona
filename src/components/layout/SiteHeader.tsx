@@ -8,10 +8,11 @@ import { menuKeyFromPath, MENU_PATHS } from '../../content/menuRoutes';
 import { MenuIcon, SoundOff, SoundOn } from '../ui/Icons';
 
 interface SiteHeaderProps {
+  indexOpen: boolean;
   onOpenIndex: () => void;
 }
 
-export default function SiteHeader({ onOpenIndex }: SiteHeaderProps) {
+export default function SiteHeader({ indexOpen, onOpenIndex }: SiteHeaderProps) {
   const { config, update } = useConfig();
   const { go } = useTransition();
   const location = useLocation();
@@ -72,6 +73,7 @@ export default function SiteHeader({ onOpenIndex }: SiteHeaderProps) {
           onClick={onOpenIndex}
           aria-label="Open site index"
           aria-haspopup="dialog"
+          aria-expanded={indexOpen}
         >
           <MenuIcon />
           <span>INDEX</span>

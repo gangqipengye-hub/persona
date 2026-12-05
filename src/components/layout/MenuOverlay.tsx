@@ -43,7 +43,8 @@ export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
           <motion.button
             type="button"
             className="index-overlay__scrim"
-            aria-label="Close index"
+            tabIndex={-1}
+            aria-hidden="true"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -95,6 +96,7 @@ export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
                       type="button"
                       className="index-list__item"
                       data-active={active}
+                      aria-current={active ? 'page' : undefined}
                       {...intentProps(MENU_PATHS[item.id], undefined, item.transition)}
                       onClick={(event) => navigate(MENU_PATHS[item.id], item.transition, event.currentTarget)}
                       initial={{ x: 46, opacity: 0 }}
