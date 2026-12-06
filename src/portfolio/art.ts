@@ -9,4 +9,4 @@ export const art = {
   crowdStill: frame, crowdPortrait: profile, rei: profile, curtainPoster: profile,
   ripplePortrait: profile, jokerInk: frame, battleRei: profile, alley: frame, mask: profile,
 };
-export { profile, strip, spark };
+export { profile, spark };

@@ -9,7 +9,7 @@ test('desktop reuses boot, menu motion, cover and animated history without chang
   await expect(page.locator('.boot-screen')).toBeAttached();
   await expect(page.locator('.boot-screen')).toHaveCount(0);
   await expect(page.locator('.particle-field')).toBeVisible();
-  await expect(page.locator('.char-stage__halo')).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'MeTube' }).getByRole('img')).toBeVisible();
   const works = page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: /精选项目/ });
   await works.hover();
   await expect(works).toHaveAttribute('data-active', 'true');
@@ -99,6 +99,7 @@ test('personalized template hides unconfigured sections and uses a safe fallback
   await page.goto('/portfolio.html');
   await expect(page.locator('.boot-screen')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('我的模板');
+  await expect(page.getByRole('tablist', { name: '精选项目' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /关于我/ })).toHaveCount(0);
   await page.getByRole('link', { name: /联系方式/ }).click();
   await expect(page.getByRole('link', { name: /写邮件/ })).toHaveAttribute('href', 'mailto:hello@example.com');

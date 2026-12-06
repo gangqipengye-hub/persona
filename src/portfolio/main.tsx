@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { createHashRouter, Link, Navigate, RouterProvider, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -18,12 +18,13 @@ import { DEFAULT_CONFIG } from '../themes/defaultTheme';
 import type { MenuItemConfig, SiteConfig, TransitionType } from '../themes/themeTypes';
 import { TransitionProvider } from '../transitions/TransitionProvider';
 import { useTransition } from '../transitions/transitionContext';
-import { art, profile, spark, strip } from './art';
+import { art, profile, spark } from './art';
 import { portfolio as data, type PortfolioLink, type PortfolioProject } from './portfolio.config';
 import '../styles/fonts-critical.css';
 import '../index.css';
 import '../styles/route/common.css';
 import './styles.css';
+import './home.css';
 
 const filled = (s: string) => s.trim().length > 0;
 const number = (i: number) => String(i).padStart(2, '0');
@@ -59,6 +60,10 @@ for (const project of projects) {
   }
 }
 const projectPath = (slug: string) => `/projects/${slug}`;
+const featuredProjects = [...new Set(data.featuredProjects ?? routedProjects.keys())].flatMap((slug) => {
+  const project = routedProjects.get(slug);
+  return project ? [{ slug, project }] : [];
+});
 const isValidDetailPath = (path: string) => path.startsWith('/projects/') && routedProjects.has(path.slice('/projects/'.length));
 const isInlineNavigation = (from: string, to: string) => (from === '/projects' && isValidDetailPath(to)) ||
   (to === '/projects' && isValidDetailPath(from));
@@ -113,45 +118,119 @@ function Stage({ about }: { about: boolean }) {
   );
 }
 
-function Home() {
-  const { go } = useTransition();
+const projectAccent = (project: PortfolioProject) =>
+  /^#[0-9a-f]{6}$/i.test(project.accent ?? '') ? project.accent : undefined;
+
+function FeaturedArtwork({ project }: { project: PortfolioProject }) {
+  const [failed, setFailed] = useState(false);
+  const source = !failed && localAsset(project.image?.src);
   return (
-    <PageShell connectToCover pageName="home" className="home portfolio-home">
-      <div className="home__atmos" aria-hidden="true">
-        <span className="home__atmos-x">×</span>
-        <img className="home__joker" src={art.jokerCutin} alt="" width="840" height="590" />
-        <span className="home__atmos-slash" />
+    <figure className="featured-work__frame">
+      <div className="featured-work__art">
+        {source
+          ? <img src={source} alt={project.image?.alt ?? ''} onError={() => setFailed(true)} />
+          : <span className="featured-work__mark" aria-hidden="true">{project.mark}</span>}
       </div>
-      <div className="home__layout">
-        <section className="home__intro" aria-labelledby="home-title">
-          <div className="home__eyebrow" data-enter>
-            <span className="home__eyebrow-index">01</span>
-            <span className="home__eyebrow-jp">{data.name}</span>
-            <span className="home__eyebrow-rule" aria-hidden="true" />
-            <span className="home__eyebrow-text">PERSONAL EDITION</span>
+      {source && project.coverNote && <figcaption>{project.coverNote}</figcaption>}
+    </figure>
+  );
+}
+
+function FeaturedWork() {
+  const { go } = useTransition();
+  const [selection, setSelection] = useState({ index: 0, switched: false });
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const count = featuredProjects.length;
+  const select = (index: number) => {
+    if (index !== selection.index) setSelection({ index, switched: true });
+  };
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = (selection.index - 1 + count) % count; break;
+      case 'ArrowRight': next = (selection.index + 1) % count; break;
+      case 'Home': next = 0; break;
+      case 'End': next = count - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    select(next);
+    tabs.current[next]?.focus();
+  };
+  const open = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    go(path, { element: event.currentTarget, type: 'slide', direction: 'forward' });
+  };
+
+  return (
+    <section className="featured-work" aria-labelledby="featured-work-title" data-enter>
+      <header className="featured-work__head">
+        <h2 id="featured-work-title">精选项目</h2>
+        <Link className="featured-work__all" to={MENU_PATHS.projects}
+          onClick={(event) => open(event, MENU_PATHS.projects)}>全部项目 <ArrowUpRight /></Link>
+      </header>
+      {count > 1 && <div className="featured-work__tabs" role="tablist" aria-labelledby="featured-work-title" onKeyDown={move}>
+        {featuredProjects.map(({ slug, project }, index) => (
+          <button key={slug} type="button" role="tab" id={'featured-tab-' + slug}
+            aria-controls={'featured-panel-' + slug} aria-selected={index === selection.index}
+            tabIndex={index === selection.index ? 0 : -1}
+            ref={(node) => { tabs.current[index] = node; }}
+            style={{ '--feature-accent': projectAccent(project) } as CSSProperties}
+            onClick={() => select(index)}>{project.featureLabel?.trim() || project.title}</button>
+        ))}
+      </div>}
+      {featuredProjects.map(({ slug, project }, index) => {
+        const active = index === selection.index;
+        const path = projectPath(slug);
+        return (
+          <div className="featured-work__panel" key={slug} id={'featured-panel-' + slug} hidden={!active}
+            role={count > 1 ? 'tabpanel' : undefined} tabIndex={count > 1 ? 0 : undefined}
+            aria-labelledby={count > 1 ? 'featured-tab-' + slug : undefined}
+            data-switching={active && selection.switched ? '' : undefined}
+            style={{ '--feature-accent': projectAccent(project) } as CSSProperties}>
+            {active && <>
+              <FeaturedArtwork project={project} />
+              <div className="featured-work__caption">
+                <div className="featured-work__copy">
+                  <p className="featured-work__kind">{project.kind}</p>
+                  <h3>{project.title}</h3>
+                  <p className="featured-work__description">{project.teaser?.trim() || project.summary}</p>
+                </div>
+                <Link className="featured-work__open" to={path} aria-label={'打开项目档案：' + project.title}
+                  onClick={(event) => open(event, path)}>打开项目档案 <ArrowUpRight /></Link>
+              </div>
+            </>}
           </div>
-          <h1 id="home-title" className="home__title" data-enter data-page-focus tabIndex={-1}>
-            <span className="home__title-line">{data.headline}</span>
-          </h1>
-          {data.introduction && <p className="home__lead" data-enter>{data.introduction}</p>}
-          {projects.length > 0 && <div className="home__collab" data-enter>
-            <div className="home__collab-eye"><img src={strip} alt="" width="1300" height="220" /></div>
-            <button type="button" className="home__collab-go" onClick={(event) =>
-              go(MENU_PATHS.projects, { element: event.currentTarget, type: 'slide' })}>
-              <img src={spark} alt="" width="20" height="20" />
-              <span>SELECTED WORK<strong>看我的项目</strong></span><ArrowUpRight />
-            </button>
+        );
+      })}
+    </section>
+  );
+}
+
+function Home() {
+  const featured = featuredProjects.length > 0;
+  const [portraitFailed, setPortraitFailed] = useState(false);
+  const portrait = featured && !portraitFailed && localAsset(data.portrait?.src);
+  return (
+    <PageShell connectToCover pageName="home" className="portfolio-home">
+      <div className="portfolio-home__layout">
+        <section className="portfolio-home__intro" aria-labelledby="home-title">
+          {(portrait || filled(data.name)) && <div className="portfolio-home__byline" data-enter>
+            {portrait && <img src={portrait} alt="" width="44" height="44" onError={() => setPortraitFailed(true)} />}
+            <span>{data.name}</span>
           </div>}
+          <h1 id="home-title" className="portfolio-home__title" data-enter data-page-focus tabIndex={-1}>{data.headline}</h1>
+          {data.introduction && <p className="portfolio-home__lead" data-enter>{data.introduction}</p>}
         </section>
-        <div className="home__right"><Stage about={!!biography.length} /></div>
-        <div className="home__menu"><MainMenu introDelay={1020} showSound={false} touchFeedback /></div>
+        {featured ? <FeaturedWork /> : <div className="home__right portfolio-home__portrait">
+          <Stage about={!!biography.length} />
+        </div>}
+        <div className="portfolio-home__menu"><MainMenu introDelay={1020} showSound={false} touchFeedback /></div>
       </div>
     </PageShell>
   );
 }
-
-const projectAccent = (project: PortfolioProject) =>
-  /^#[0-9a-f]{6}$/i.test(project.accent ?? '') ? project.accent : undefined;
 
 type CoverProps = { project: PortfolioProject; index: number; shared?: string; hero?: boolean };
 const coverDuration = { duration: 0.48, ease: [0.22, 0.74, 0.24, 1] as const };
