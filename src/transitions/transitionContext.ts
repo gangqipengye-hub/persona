@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react';
+import type { Location } from 'react-router-dom';
 import type { TransitionType } from '../themes/themeTypes';
 import type { TransitionPhase, TransitionRect } from './types';
+
+export type InlineNavigation = (from: Location, to: Location) => boolean;
 
 export interface GoOptions {
   type?: TransitionType;

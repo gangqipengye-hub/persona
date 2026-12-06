@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, type Location } from 'react-router-dom';
 import gsap from 'gsap';
 import { useConfig } from '../../app/ConfigProvider';
-import { useTransition } from '../../transitions/transitionContext';
+import { useTransition, type InlineNavigation } from '../../transitions/transitionContext';
 import { BootRevealReady } from '../../hooks/useRevealTrigger';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { menuKeyFromPath } from '../../content/menuRoutes';
@@ -49,10 +49,11 @@ function AudioBridge() {
   return null;
 }
 
-export default function AppLayout({ portfolio = false, isInlineNavigation, projectTitle }: {
+export default function AppLayout({ portfolio = false, isInlineNavigation, projectTitle, featuredArchive = false }: {
   portfolio?: boolean;
   projectTitle?: string;
-  isInlineNavigation?: (from: string, to: string) => boolean;
+  featuredArchive?: boolean;
+  isInlineNavigation?: InlineNavigation;
 } = {}) {
   const { config } = useConfig();
   const { phase } = useTransition();
@@ -67,8 +68,8 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
   // Valid archives render in a body portal, outside the inert site shell.
   const archiveOpen = isProjectDetail && projectTitle !== undefined;
   const showIndex = indexOpen && !archiveOpen;
-  const previousPath = useRef(path);
-  const currentKey = isProjectDetail ? 'projects' : menuKeyFromPath(path);
+  const previousLocation = useRef<Location | null>(null);
+  const currentKey = isProjectDetail ? (featuredArchive ? 'home' : 'projects') : menuKeyFromPath(path);
   const current = config.content.menu.find((item) => item.id === currentKey);
 
   useEffect(() => {
@@ -79,12 +80,12 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
   }, [current, currentKey, config.content.siteTitle, config.content.siteSubtitle, projectTitle]);
 
   useEffect(() => {
-    const from = previousPath.current;
-    previousPath.current = path;
-    if (isInlineNavigation?.(from, path)) return;
+    const from = previousLocation.current;
+    previousLocation.current = location;
+    if (from && (from.pathname === location.pathname || isInlineNavigation?.(from, location))) return;
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (progressRef.current) progressRef.current.style.transform = 'scaleX(0)';
-  }, [path, isInlineNavigation]);
+  }, [location, isInlineNavigation]);
 
   useEffect(() => {
     if (!indexOpen) return;

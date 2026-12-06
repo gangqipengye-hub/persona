@@ -1,7 +1,7 @@
-import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { createHashRouter, Link, Navigate, RouterProvider, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { createHashRouter, Link, Navigate, RouterProvider, useLocation, useNavigate, useParams, type Location } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion, MotionConfig, useIsPresent } from 'framer-motion';
 import { ConfigProvider, useConfig } from '../app/ConfigProvider';
 import { ImageLibraryProvider } from '../app/ImageLibraryProvider';
@@ -17,7 +17,7 @@ import { MENU_PATHS } from '../content/menuRoutes';
 import { DEFAULT_CONFIG } from '../themes/defaultTheme';
 import type { MenuItemConfig, SiteConfig, TransitionType } from '../themes/themeTypes';
 import { TransitionProvider } from '../transitions/TransitionProvider';
-import { useTransition } from '../transitions/transitionContext';
+import { useTransition, type InlineNavigation } from '../transitions/transitionContext';
 import { art, profile, spark } from './art';
 import { portfolio as data, type PortfolioLink, type PortfolioProject } from './portfolio.config';
 import '../styles/fonts-critical.css';
@@ -65,8 +65,25 @@ const featuredProjects = [...new Set(data.featuredProjects ?? routedProjects.key
   return project ? [{ slug, project }] : [];
 });
 const isValidDetailPath = (path: string) => path.startsWith('/projects/') && routedProjects.has(path.slice('/projects/'.length));
-const isInlineNavigation = (from: string, to: string) => (from === '/projects' && isValidDetailPath(to)) ||
-  (to === '/projects' && isValidDetailPath(from));
+type FeaturedOrigin = { homeKey: string; scrollY: number };
+type FeaturedArchive = { slug: string; project: PortfolioProject; origin: FeaturedOrigin };
+
+function readFeaturedArchive(location: Location): FeaturedArchive | undefined {
+  const origin = location.state?.featuredOrigin as FeaturedOrigin | undefined;
+  if (!location.pathname.startsWith('/projects/') || typeof origin?.homeKey !== 'string' ||
+      !Number.isFinite(origin.scrollY) || origin.scrollY < 0) return;
+  const feature = featuredProjects.find(({ slug }) => projectPath(slug) === location.pathname);
+  if (feature) return { ...feature, origin };
+}
+
+// Match the archive to the home history entry that opened it.
+const matchesFeaturedHome = (home: Location, detail: Location) =>
+  home.pathname === '/' && readFeaturedArchive(detail)?.origin.homeKey === home.key;
+
+const isInlineNavigation: InlineNavigation = (from, to) =>
+  (from.pathname === '/projects' && isValidDetailPath(to.pathname)) ||
+  (to.pathname === '/projects' && isValidDetailPath(from.pathname)) ||
+  matchesFeaturedHome(from, to) || matchesFeaturedHome(to, from);
 const biography = (data.biography ?? []).filter(filled);
 const contact = usableLinks(data.contact, true);
 const brand = data.brand.trim() || 'PORTFOLIO';
@@ -121,34 +138,50 @@ function Stage({ about }: { about: boolean }) {
 const projectAccent = (project: PortfolioProject) =>
   /^#[0-9a-f]{6}$/i.test(project.accent ?? '') ? project.accent : undefined;
 
-function FeaturedArtwork({ project }: { project: PortfolioProject }) {
+const coverDuration = { duration: 0.48, ease: [0.22, 0.74, 0.24, 1] as const };
+const featuredCover = (slug: string) => 'featured-cover-' + slug;
+
+function FeaturedArtwork({ project, shared }: { project: PortfolioProject; shared?: string }) {
   const [failed, setFailed] = useState(false);
   const source = !failed && localAsset(project.image?.src);
   return (
-    <figure className="featured-work__frame">
+    <motion.figure className="featured-work__frame" layoutId={shared} transition={{ layout: coverDuration }}>
       <div className="featured-work__art">
         {source
           ? <img src={source} alt={project.image?.alt ?? ''} onError={() => setFailed(true)} />
           : <span className="featured-work__mark" aria-hidden="true">{project.mark}</span>}
       </div>
       {source && project.coverNote && <figcaption>{project.coverNote}</figcaption>}
-    </figure>
+    </motion.figure>
   );
 }
 
-function FeaturedWork() {
+function FeaturedWork({ archiveSlug, opener, reduced }: {
+  archiveSlug?: string;
+  opener: RefObject<HTMLAnchorElement | null>;
+  reduced: boolean;
+}) {
   const { go } = useTransition();
-  const [selection, setSelection] = useState({ index: 0, switched: false });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const archiveIndex = featuredProjects.findIndex(({ slug }) => slug === archiveSlug);
+  const [selection, setSelection] = useState({ index: Math.max(0, archiveIndex), switched: false });
+  const selectedIndex = archiveIndex < 0 ? selection.index : archiveIndex;
+  useLayoutEffect(() => {
+    if (archiveIndex >= 0) {
+      setSelection((current) => current.index === archiveIndex ? current : { index: archiveIndex, switched: false });
+    }
+  }, [archiveIndex]);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const count = featuredProjects.length;
   const select = (index: number) => {
-    if (index !== selection.index) setSelection({ index, switched: true });
+    if (index !== selectedIndex) setSelection({ index, switched: true });
   };
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     let next: number;
     switch (event.key) {
-      case 'ArrowLeft': next = (selection.index - 1 + count) % count; break;
-      case 'ArrowRight': next = (selection.index + 1) % count; break;
+      case 'ArrowLeft': next = (selectedIndex - 1 + count) % count; break;
+      case 'ArrowRight': next = (selectedIndex + 1) % count; break;
       case 'Home': next = 0; break;
       case 'End': next = count - 1; break;
       default: return;
@@ -160,7 +193,12 @@ function FeaturedWork() {
   const open = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    go(path, { element: event.currentTarget, type: 'slide', direction: 'forward' });
+    if (path === MENU_PATHS.projects) {
+      go(path, { element: event.currentTarget, type: 'slide', direction: 'forward' });
+    } else {
+      const featuredOrigin: FeaturedOrigin = { homeKey: location.key, scrollY: window.scrollY };
+      navigate(path, { state: { featuredOrigin } });
+    }
   };
 
   return (
@@ -173,15 +211,15 @@ function FeaturedWork() {
       {count > 1 && <div className="featured-work__tabs" role="tablist" aria-labelledby="featured-work-title" onKeyDown={move}>
         {featuredProjects.map(({ slug, project }, index) => (
           <button key={slug} type="button" role="tab" id={'featured-tab-' + slug}
-            aria-controls={'featured-panel-' + slug} aria-selected={index === selection.index}
-            tabIndex={index === selection.index ? 0 : -1}
+            aria-controls={'featured-panel-' + slug} aria-selected={index === selectedIndex}
+            tabIndex={index === selectedIndex ? 0 : -1}
             ref={(node) => { tabs.current[index] = node; }}
             style={{ '--feature-accent': projectAccent(project) } as CSSProperties}
             onClick={() => select(index)}>{project.featureLabel?.trim() || project.title}</button>
         ))}
       </div>}
       {featuredProjects.map(({ slug, project }, index) => {
-        const active = index === selection.index;
+        const active = index === selectedIndex;
         const path = projectPath(slug);
         return (
           <div className="featured-work__panel" key={slug} id={'featured-panel-' + slug} hidden={!active}
@@ -190,14 +228,14 @@ function FeaturedWork() {
             data-switching={active && selection.switched ? '' : undefined}
             style={{ '--feature-accent': projectAccent(project) } as CSSProperties}>
             {active && <>
-              <FeaturedArtwork project={project} />
+              <FeaturedArtwork project={project} shared={reduced ? undefined : featuredCover(slug)} />
               <div className="featured-work__caption">
                 <div className="featured-work__copy">
                   <p className="featured-work__kind">{project.kind}</p>
                   <h3>{project.title}</h3>
                   <p className="featured-work__description">{project.teaser?.trim() || project.summary}</p>
                 </div>
-                <Link className="featured-work__open" to={path} aria-label={'打开项目档案：' + project.title}
+                <Link className="featured-work__open" ref={opener} to={path} aria-label={'打开项目档案：' + project.title}
                   onClick={(event) => open(event, path)}>打开项目档案 <ArrowUpRight /></Link>
               </div>
             </>}
@@ -208,32 +246,88 @@ function FeaturedWork() {
   );
 }
 
-function Home() {
+function useArchiveScrollLock(open: boolean) {
+  useLayoutEffect(() => {
+    if (!open) return;
+    document.documentElement.classList.add('pc-project-open');
+    return () => document.documentElement.classList.remove('pc-project-open');
+  }, [open]);
+}
+
+function useManualScrollRestoration() {
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    return () => { history.scrollRestoration = previous; };
+  }, []);
+}
+
+function Home({ archive }: { archive?: FeaturedArchive }) {
   const featured = featuredProjects.length > 0;
   const [portraitFailed, setPortraitFailed] = useState(false);
   const portrait = featured && !portraitFailed && localAsset(data.portrait?.src);
+  const { key } = useLocation();
+  const navigate = useNavigate();
+  const reduced = usePrefersReducedMotion();
+  const opener = useRef<HTMLAnchorElement>(null);
+  const returnOrigin = useRef<FeaturedOrigin | null>(null);
+  const closing = useRef(false);
+  const origin = archive?.origin;
+
+  useManualScrollRestoration();
+  useArchiveScrollLock(Boolean(archive));
+  useLayoutEffect(() => {
+    if (origin) {
+      returnOrigin.current = origin;
+      closing.current = false;
+    }
+    const restore = origin ?? returnOrigin.current;
+    if (restore && (origin || restore.homeKey === key)) {
+      window.scrollTo({ top: restore.scrollY, behavior: 'instant' });
+    }
+  }, [origin, key]);
+
+  const close = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    navigate(-1);
+  }, [navigate]);
+
+  const restoreOpener = () => {
+    const restore = returnOrigin.current;
+    if (archive || restore?.homeKey !== key) return;
+    returnOrigin.current = null;
+    window.scrollTo({ top: restore.scrollY, behavior: 'instant' });
+    opener.current?.focus({ preventScroll: true });
+  };
+
   return (
-    <PageShell connectToCover pageName="home" className="portfolio-home">
-      <div className="portfolio-home__layout">
-        <section className="portfolio-home__intro" aria-labelledby="home-title">
-          {(portrait || filled(data.name)) && <div className="portfolio-home__byline" data-enter>
-            {portrait && <img src={portrait} alt="" width="44" height="44" onError={() => setPortraitFailed(true)} />}
-            <span>{data.name}</span>
+    <LayoutGroup id="featured-files">
+      <PageShell connectToCover pageName="home" className="portfolio-home">
+        <div className="portfolio-home__layout">
+          <section className="portfolio-home__intro" aria-labelledby="home-title">
+            {(portrait || filled(data.name)) && <div className="portfolio-home__byline" data-enter>
+              {portrait && <img src={portrait} alt="" width="44" height="44" onError={() => setPortraitFailed(true)} />}
+              <span>{data.name}</span>
+            </div>}
+            <h1 id="home-title" className="portfolio-home__title" data-enter data-page-focus tabIndex={-1}>{data.headline}</h1>
+            {data.introduction && <p className="portfolio-home__lead" data-enter>{data.introduction}</p>}
+          </section>
+          {featured ? <FeaturedWork archiveSlug={archive?.slug} opener={opener} reduced={reduced} /> : <div className="home__right portfolio-home__portrait">
+            <Stage about={!!biography.length} />
           </div>}
-          <h1 id="home-title" className="portfolio-home__title" data-enter data-page-focus tabIndex={-1}>{data.headline}</h1>
-          {data.introduction && <p className="portfolio-home__lead" data-enter>{data.introduction}</p>}
-        </section>
-        {featured ? <FeaturedWork /> : <div className="home__right portfolio-home__portrait">
-          <Stage about={!!biography.length} />
-        </div>}
-        <div className="portfolio-home__menu"><MainMenu introDelay={1020} showSound={false} touchFeedback /></div>
-      </div>
-    </PageShell>
+          <div className="portfolio-home__menu"><MainMenu introDelay={1020} showSound={false} touchFeedback /></div>
+        </div>
+      </PageShell>
+      <AnimatePresence onExitComplete={restoreOpener}>
+        {archive && <ProjectDetail key={archive.slug} project={archive.project} index={projects.indexOf(archive.project) + 1}
+          shared={reduced ? undefined : featuredCover(archive.slug)} onClose={close} closeLabel="返回首页" />}
+      </AnimatePresence>
+    </LayoutGroup>
   );
 }
 
 type CoverProps = { project: PortfolioProject; index: number; shared?: string; hero?: boolean };
-const coverDuration = { duration: 0.48, ease: [0.22, 0.74, 0.24, 1] as const };
 function ProjectCover({ project, index, shared, hero = false }: CoverProps) {
   const [failed, setFailed] = useState(false);
   const local = localAsset(project.image?.src);
@@ -281,7 +375,10 @@ function ProjectCard({ project, index, reduced, onOpen }: {
   );
 }
 
-function ProjectDetail({ project, index, shared, onClose }: CoverProps & { onClose: () => void }) {
+function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回项目列表' }: CoverProps & {
+  onClose: () => void;
+  closeLabel?: string;
+}) {
   const dialogRef = useRef<HTMLElement>(null);
   const present = useIsPresent();
   const reduced = usePrefersReducedMotion();
@@ -299,7 +396,7 @@ function ProjectDetail({ project, index, shared, onClose }: CoverProps & { onClo
       <motion.section className="work-detail__panel" ref={dialogRef} role="dialog" aria-modal="true"
         aria-labelledby="project-detail-title" layoutScroll>
         <div className="work-detail__index"><span>作品档案 <b>{number(index)}</b></span>
-          <button type="button" data-autofocus onClick={onClose}>← <span>返回项目列表</span></button>
+          <button type="button" data-autofocus onClick={onClose}>← <span>{closeLabel}</span></button>
         </div>
         <ProjectCover project={project} index={index} shared={shared} hero />
         <motion.div className="work-detail__copy"
@@ -346,16 +443,8 @@ function Projects() {
   const remember = (id: string) => { priorPosition.current = { slug: id, y: window.scrollY }; };
   const heading = useRef<HTMLDivElement>(null);
   const ownsHistory = seenList.current && location.state?.fromProjects === true;
-  useLayoutEffect(() => {
-    if (!active) return;
-    document.documentElement.classList.add('pc-project-open');
-    return () => document.documentElement.classList.remove('pc-project-open');
-  }, [active]);
-  useLayoutEffect(() => {
-    const old = history.scrollRestoration;
-    history.scrollRestoration = 'manual';
-    return () => { history.scrollRestoration = old; };
-  }, []);
+  useArchiveScrollLock(Boolean(active));
+  useManualScrollRestoration();
   useLayoutEffect(() => {
     if (!slug && priorPosition.current) window.scrollTo({ top: priorPosition.current.y, behavior: "instant" });
   }, [slug]);
@@ -439,7 +528,14 @@ function Layout() {
   const current = menu.find((m) => MENU_PATHS[m.id] === location.pathname);
   if (current && !current.visible) return <Navigate to="/" replace />;
   const project = isValidDetailPath(location.pathname) && routedProjects.get(location.pathname.slice('/projects/'.length));
-  return <AppLayout portfolio isInlineNavigation={isInlineNavigation} projectTitle={project ? project.title : undefined} />;
+  return <AppLayout portfolio isInlineNavigation={isInlineNavigation}
+    projectTitle={project ? project.title : undefined} featuredArchive={Boolean(readFeaturedArchive(location))} />;
+}
+
+function WorkPage() {
+  const location = useLocation();
+  const archive = readFeaturedArchive(location);
+  return location.pathname === '/' || archive ? <Home archive={archive} /> : <Projects />;
 }
 
 // Preserve old single-page anchors and allow direct links on static hosts.
@@ -453,8 +549,8 @@ const router = createHashRouter([{
     <ImageLibraryProvider><TransitionProvider portfolioArt={art} isInlineNavigation={isInlineNavigation}><Layout /></TransitionProvider></ImageLibraryProvider>
   </ConfigProvider></MotionConfig>,
   children: [
-    { index: true, element: <Home /> },
-    { path: 'projects/:slug?', element: <Projects /> },
+    { index: true, element: <WorkPage /> },
+    { path: 'projects/:slug?', element: <WorkPage /> },
     { path: 'about', element: <Details key="about" view="about" /> },
     { path: 'characters', element: <Details key="contact" view="contact" /> },
     { path: 'contact', element: <Navigate to="/characters" replace /> },

@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useBlocker, useLocation, useNavigate } from 'react-router-dom';
+import { useBlocker, useLocation, useNavigate, type BlockerFunction } from 'react-router-dom';
 import { useConfig } from '../app/ConfigProvider';
 import { pageChunk } from '../app/routeChunks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -21,6 +21,7 @@ import {
   TransitionContext,
   rectFromElement,
   type GoOptions,
+  type InlineNavigation,
   type TransitionContextValue,
 } from './transitionContext';
 
@@ -56,7 +57,7 @@ function defaultSourceRect(): TransitionRect {
 export function TransitionProvider({ children, portfolioArt, isInlineNavigation }: {
   children: ReactNode;
   portfolioArt?: TransitionRun['art'];
-  isInlineNavigation?: (from: string, to: string) => boolean;
+  isInlineNavigation?: InlineNavigation;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -69,9 +70,9 @@ export function TransitionProvider({ children, portfolioArt, isInlineNavigation 
   const [lastDirection, setLastDirection] = useState<'forward' | 'back'>('forward');
 
   const phaseRef = useRef<TransitionPhase>('idle');
-  const shouldBlock = useCallback(
-    ({ currentLocation, nextLocation }: { currentLocation: { pathname: string }; nextLocation: { pathname: string } }) =>
-      phaseRef.current !== 'idle' || !isInlineNavigation?.(currentLocation.pathname, nextLocation.pathname),
+  const shouldBlock = useCallback<BlockerFunction>(
+    ({ currentLocation, nextLocation }) =>
+      phaseRef.current !== 'idle' || !isInlineNavigation?.(currentLocation, nextLocation),
     [isInlineNavigation],
   );
   const blocker = useBlocker(shouldBlock);
