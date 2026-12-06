@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useConfig } from '../../app/ConfigProvider';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { useRevealTrigger } from '../../hooks/useRevealTrigger';
@@ -10,36 +10,36 @@ interface PageShellProps {
   children: ReactNode;
   className?: string;
   pageName: string;
+  connectToCover?: boolean;
 }
 
-export default function PageShell({ children, className = '', pageName }: PageShellProps) {
+export default function PageShell({ children, className = '', pageName, connectToCover = false }: PageShellProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const detachRef = useRef<(() => void) | null>(null);
   const { config } = useConfig();
   const { lastType, lastDirection } = useTransition();
   const reduced = usePrefersReducedMotion();
-
-  useEffect(() => () => detachRef.current?.(), []);
 
   useRevealTrigger(
     () => {
       const root = ref.current;
       if (!root) return;
-      playPageEnter(root, {
+      const entry = playPageEnter(root, {
         type: lastType,
         direction: lastDirection,
         reduced,
         speed: config.effects.animationSpeed,
+        connectToCover,
       });
-      detachRef.current?.();
-      detachRef.current = attachScrollReveal(root, {
+      const detach = attachScrollReveal(root, {
         reduced,
         speed: config.effects.animationSpeed,
+        connectToCover,
       });
       const title = root.querySelector<HTMLElement>('[data-page-focus]');
       title?.focus({ preventScroll: true });
+      return () => { entry.kill(); detach(); };
     },
-    { initialDelay: 950, revealDelay: reduced ? 0 : 150 },
+    { initialDelay: 950, revealDelay: reduced ? 0 : 150, syncReveal: connectToCover },
   );
 
   return (

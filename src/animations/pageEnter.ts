@@ -6,11 +6,12 @@ interface PageEnterOptions {
   direction: 'forward' | 'back';
   reduced: boolean;
   speed: number;
+  connectToCover?: boolean;
 }
 
 export function playPageEnter(
   root: HTMLElement,
-  { type, direction, reduced, speed }: PageEnterOptions,
+  { type, direction, reduced, speed, connectToCover = false }: PageEnterOptions,
 ): gsap.core.Timeline {
   const timeline = gsap.timeline();
   const fold = window.innerHeight * 0.92;
@@ -48,14 +49,16 @@ export function playPageEnter(
     battle: { x: 96 * sign, y: 28, opacity: 0, rotate: 1.4 * sign },
   }[type];
 
+  if (connectToCover) targets.forEach((node) => { node.dataset.coverEntry = "playing"; });
   timeline.from(targets, {
     ...from,
     transformOrigin: '0% 50%',
-    duration: 0.78 / speed,
+    duration: (connectToCover ? 0.62 : 0.78) / speed,
     ease: 'power4.out',
-    stagger: 0.055 / speed,
+    stagger: (connectToCover ? 0.042 : 0.055) / speed,
     force3D: true,
     onComplete: () => {
+      if (connectToCover) targets.forEach((node) => node.removeAttribute("data-cover-entry"));
       gsap.set(targets, {
         clearProps:
           'transform,opacity,scale,rotate,skewX,skewY,x,y,transformOrigin',

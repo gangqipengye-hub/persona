@@ -21,6 +21,7 @@ import { ArrowUpRight } from '../ui/Icons';
 interface MainMenuProps {
   introDelay?: number;
   showSound?: boolean;
+  touchFeedback?: boolean;
 }
 
 const MENU_TUNING = [
@@ -32,7 +33,7 @@ const MENU_TUNING = [
   { shift: -18, tilt: 1.1, scale: 0.84, row: 0.88 },
 ];
 
-export default function MainMenu({ introDelay = 980, showSound = true }: MainMenuProps) {
+export default function MainMenu({ introDelay = 980, showSound = true, touchFeedback = false }: MainMenuProps) {
   const { config } = useConfig();
   const { go } = useTransition();
   const location = useLocation();
@@ -278,6 +279,7 @@ export default function MainMenu({ introDelay = 980, showSound = true }: MainMen
         {items.map((item, index) => {
           const isActive = index === activeIndex;
           const isCurrent = MENU_PATHS[item.id] === location.pathname;
+          const intent = intentProps(MENU_PATHS[item.id], () => select(index), item.transition);
           const tuning = MENU_TUNING[index % MENU_TUNING.length];
           return (
             <Link
@@ -299,7 +301,16 @@ export default function MainMenu({ introDelay = 980, showSound = true }: MainMen
                   '--row-scale': tuning.row,
                 } as CSSProperties
               }
-              {...intentProps(MENU_PATHS[item.id], () => select(index), item.transition)}
+              {...intent}
+              onPointerDown={(event) => {
+                intent.onPointerDown?.(event);
+                if (touchFeedback && event.isPrimary && event.pointerType === 'touch') setPress(index, true);
+              }}
+              onPointerUp={(event) => {
+                if (touchFeedback && event.pointerType === 'touch' && pressedRef.current === index) setPress(index, false);
+              }}
+              onPointerCancel={() => { if (touchFeedback && pressedRef.current === index) setPress(index, false); }}
+              onPointerLeave={() => { if (touchFeedback && pressedRef.current === index) setPress(index, false); }}
               onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();

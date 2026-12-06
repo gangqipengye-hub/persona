@@ -1,13 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTransition } from '../transitions/transitionContext';
 
 interface Options {
   initialDelay?: number;
   revealDelay?: number;
   onInitial?: boolean;
+  syncReveal?: boolean;
 }
 
-export function useRevealTrigger(callback: () => void, options: Options = {}): void {
+export function useRevealTrigger(callback: () => void | (() => void), options: Options = {}): void {
   const { phase, revealToken } = useTransition();
   const callbackRef = useRef(callback);
   const initialDoneRef = useRef(false);
@@ -18,16 +19,36 @@ export function useRevealTrigger(callback: () => void, options: Options = {}): v
   const revealDelay = options.revealDelay ?? 0;
   const onInitial = options.onInitial !== false;
 
+  const syncReveal = options.syncReveal === true;
+  const cleanupRef = useRef<void | (() => void)>(undefined);
+  const run = () => {
+    cleanupRef.current?.();
+    cleanupRef.current = callbackRef.current();
+  };
+
+  // Portfolio content positions its first frame before the cover starts to lift.
+  useLayoutEffect(() => {
+    if (!syncReveal || phase !== 'revealing' || lastRevealRef.current === revealToken) return;
+    lastRevealRef.current = revealToken;
+    initialDoneRef.current = true;
+    run();
+  }, [syncReveal, phase, revealToken]);
+
+  useEffect(() => () => {
+    cleanupRef.current?.();
+    cleanupRef.current = undefined;
+  }, []);
+
   useEffect(() => {
     if (phase === 'revealing') {
       initialDoneRef.current = true;
       if (lastRevealRef.current === revealToken) return;
       lastRevealRef.current = revealToken;
       if (revealDelay > 0) {
-        const timer = window.setTimeout(() => callbackRef.current(), revealDelay);
+        const timer = window.setTimeout(run, revealDelay);
         return () => window.clearTimeout(timer);
       }
-      callbackRef.current();
+      run();
       return;
     }
     if (phase !== 'idle') {
@@ -37,7 +58,7 @@ export function useRevealTrigger(callback: () => void, options: Options = {}): v
     if (initialDoneRef.current || !onInitial) return;
     const timer = window.setTimeout(() => {
       initialDoneRef.current = true;
-      callbackRef.current();
+      run();
     }, initialDelay);
     return () => window.clearTimeout(timer);
   }, [phase, revealToken, initialDelay, revealDelay, onInitial]);

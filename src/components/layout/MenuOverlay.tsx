@@ -11,13 +11,15 @@ import { ArrowUpRight, CloseIcon, EyeMaskIcon } from '../ui/Icons';
 
 interface MenuOverlayProps {
   open: boolean;
+  portfolio?: boolean;
   onClose: () => void;
 }
 
-export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
+export default function MenuOverlay({ open, onClose, portfolio = false }: MenuOverlayProps) {
   const { config } = useConfig();
   const { go } = useTransition();
   const location = useLocation();
+  const compact = portfolio && window.matchMedia("(pointer: coarse)").matches;
   const panelRef = useRef<HTMLDivElement>(null);
   useBodyScrollLock(open);
   useFocusTrap(panelRef, open, onClose);
@@ -59,7 +61,7 @@ export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
             initial={{ x: '102%', skewX: 4 }}
             animate={{ x: '0%', skewX: 0 }}
             exit={{ x: '102%', skewX: 3 }}
-            transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: compact ? 0.36 : 0.52, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="index-panel__top">
               <div className="index-panel__brand">
@@ -99,9 +101,9 @@ export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
                       aria-current={active ? 'page' : undefined}
                       {...intentProps(MENU_PATHS[item.id], undefined, item.transition)}
                       onClick={(event) => navigate(MENU_PATHS[item.id], item.transition, event.currentTarget)}
-                      initial={{ x: 46, opacity: 0 }}
+                      initial={{ x: compact ? 22 : 46, opacity: 0 }}
                       animate={{ x: 0, opacity: 1 }}
-                      transition={{ delay: 0.1 + index * 0.045, duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ delay: (compact ? 0.045 : 0.1) + index * (compact ? 0.025 : 0.045), duration: compact ? 0.28 : 0.42, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <span className="index-list__num">{String(index + 1).padStart(2, '0')}</span>
                       <span className="index-list__main">

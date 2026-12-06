@@ -200,7 +200,7 @@ export default function AppLayout({ portfolio = false }: { portfolio?: boolean }
         <Outlet />
       </main>
       <StatusTicker />
-      <MenuOverlay open={indexOpen} onClose={closeIndex} />
+      <MenuOverlay portfolio={portfolio} open={indexOpen} onClose={closeIndex} />
       <BootScreen brand={portfolio ? config.content.siteTitle : undefined} />
       {!portfolio && <AudioBridge />}
       <div className="app__edge app__edge--left" aria-hidden="true">

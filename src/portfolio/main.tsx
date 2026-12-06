@@ -100,7 +100,7 @@ function Stage({ about }: { about: boolean }) {
 function Home() {
   const { go } = useTransition();
   return (
-    <PageShell pageName="home" className="home portfolio-home">
+    <PageShell connectToCover pageName="home" className="home portfolio-home">
       <div className="home__atmos" aria-hidden="true">
         <span className="home__atmos-x">×</span>
         <img className="home__joker" src={art.jokerCutin} alt="" width="840" height="590" />
@@ -128,7 +128,7 @@ function Home() {
           </div>}
         </section>
         <div className="home__right"><Stage about={!!biography.length} /></div>
-        <div className="home__menu"><MainMenu introDelay={1020} showSound={false} /></div>
+        <div className="home__menu"><MainMenu introDelay={1020} showSound={false} touchFeedback /></div>
       </div>
     </PageShell>
   );
@@ -173,7 +173,7 @@ function Details({ view }: { view: 'projects' | 'about' | 'contact' | 'settings'
   }[view];
   const index = menu.filter((m) => m.visible).findIndex((m) => m.label === meta[0]);
   return (
-    <PageShell pageName={view} className="portfolio-details">
+    <PageShell connectToCover pageName={view} className="portfolio-details">
       <PageMasthead index={number(index + 1)} kicker="PERSONAL EDITION" title={meta[0]} accent={meta[1]} jp={meta[1]} intro={meta[2]} />
       {view === 'projects' && <div className="work-grid">{projects.map((project, i) =>
         <ProjectCard key={project.title + i} project={project} index={i + 1} />)}</div>}

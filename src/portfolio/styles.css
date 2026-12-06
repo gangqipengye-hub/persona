@@ -40,3 +40,28 @@
   [data-portfolio] .home__layout { min-width: 0; }
   [data-portfolio] .masthead__title em { display: table; margin: .55em 0 0; }
 }
+
+/* A single light pass on each project, linked to its real entry rather than app load. */
+@media (prefers-reduced-motion: no-preference) {
+  .work[data-cover-entry="playing"] .work-cover::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: -30% auto -30% 0;
+    width: 31%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 246, 229, .31), transparent);
+    animation: portfolio-cover-light .46s cubic-bezier(.2,.55,.45,1) both;
+  }
+}
+@keyframes portfolio-cover-light {
+  from { transform: translateX(-145%) skewX(-18deg); opacity: 0; }
+  28% { opacity: 1; }
+  to { transform: translateX(390%) skewX(-18deg); opacity: 0; }
+}
+@media (pointer: coarse) {
+  [data-portfolio] .menu-item, [data-portfolio] .index-list__item { touch-action: pan-y; }
+  [data-portfolio] .menu-item[data-press="true"] .menu-item__arrow { background: var(--c-fg); color: var(--c-bg); }
+  [data-portfolio] .index-list__item:active::before { opacity: 1; transform: none; transition-duration: .08s; }
+  [data-portfolio] .index-list__item:active .index-list__go { color: #fff; }
+}
