@@ -3,11 +3,18 @@ export interface PortfolioLink {
   href: string;
 }
 
+export interface PortfolioCaseStudy {
+  problem?: string;
+  implementation?: readonly string[];
+  verification?: string;
+  evidence?: readonly PortfolioLink[];
+}
+
 export interface PortfolioProject {
   title: string;
   kind: string;
   summary: string;
-  mark: string;
+  mark?: string;
   slug?: string;
   featureLabel?: string;
   teaser?: string;
@@ -17,6 +24,7 @@ export interface PortfolioProject {
   image?: { src: string; alt: string };
   coverNote?: string;
   brief?: string;
+  caseStudy?: PortfolioCaseStudy;
   exhibit?: { src: string; alt: string; caption: string };
   links?: readonly PortfolioLink[];
 }
@@ -39,16 +47,16 @@ export const portfolio: PortfolioConfig = {
   name: '你的名字',
   brand: 'PORTFOLIO',
   headline: '我的项目与作品',
-  introduction: '把想法变成可用的软件、可玩的游戏，也把过程记录下来。',
+  introduction: '我做影音软件、数学可视化和叙事游戏。',
   accent: '#f5253d',
   biography: [
     '这里可以写你是谁、擅长什么，以及近期最想解决的问题。',
     '可以补上自己的职责、成果、学习方向，或你想找的合作机会。',
   ],
-  featuredProjects: ['metube', 'kotomino', 'sword-and-magic'],
+  featuredProjects: ['kotomino', 'metube', 'sword-and-magic'],
   projects: [
     {
-      title: 'MeTube', kind: '本地流媒体平台', mark: 'MT', slug: 'metube', accent: '#9ce9cd',
+      title: 'MeTube', kind: '本地流媒体平台', slug: 'metube', accent: '#9ce9cd',
       image: { src: 'assets/portfolio/metube.svg', alt: '媒体库、播放器与影片条带的插画' },
       coverNote: '媒体库 · 界面示意',
       teaser: '在一个本地媒体库里找片、收藏和播放。',
@@ -56,26 +64,45 @@ export const portfolio: PortfolioConfig = {
       highlights: ['统一浏览本地视频和音乐', '用搜索、收藏和播放列表整理媒体', '公开源码版附有验证记录'],
       summary: '在本地整理和播放视频、音乐，提供媒体库、搜索与收藏。链接打开的是公开源码版。',
       tags: ['Java', 'Spring MVC', 'MyBatis'],
-      links: [{ label: '查看公开源码', href: 'https://github.com/gangqipengye-hub/MeTube-Public' }],
+      links: [
+        { label: '查看公开源码', href: 'https://github.com/gangqipengye-hub/MeTube-Public' },
+        { label: '查看公开验收记录', href: 'https://github.com/gangqipengye-hub/MeTube-Public/blob/main/docs/verification.md' },
+      ],
     },
     {
-      title: 'Kotomino', kind: '安卓线性代数计算器', mark: 'K', slug: 'kotomino', accent: '#ceb3ff',
+      title: 'Kotomino', kind: '线性代数工作台 · 网页与 Android', slug: 'kotomino', accent: '#ceb3ff',
       image: { src: 'assets/portfolio/kotomino.svg', alt: '矩阵把方形区域变换为平行四边形的示意图' },
       coverNote: '矩阵变换 · 图解示意',
       teaser: '算出矩阵的结果，再看它怎样把方格拉成平行四边形。',
-      brief: '不只显示矩阵算出来的数，还能把变换画出来：看一组向量怎样旋转、拉伸，以及哪些方向保持不变。',
+      caseStudy: {
+        problem: '算出一个矩阵的结果后，单看数字很难知道哪些方向保持不变、哪些向量被拉长。我想让输入、计算结果和变换图能在同一个工作台里对照。',
+        implementation: [
+          '网页工作台支持输入二阶矩阵、查看特征向量，并拖动滑块观察单位方格如何变形。',
+          'Android 版打包了工作台，可通过系统图片选择器导入截图并识别矩阵。',
+        ],
+        verification: '网页工作台可用公开源码和原图对照。Android 的截图识别有项目说明，真机实测待核验。',
+        evidence: [
+          {
+            label: '核对网页工作台原图',
+            href: 'https://github.com/gangqipengye-hub/linear-algebra-calculator/blob/911167f32c0eb23724df776069b69d1271be3fc0/docs/copyright/screenshots/11-eigen-diagram.png',
+          },
+          {
+            label: '查看网页与 Android 说明',
+            href: 'https://github.com/gangqipengye-hub/linear-algebra-calculator/blob/911167f32c0eb23724df776069b69d1271be3fc0/README.md',
+          },
+        ],
+      },
       exhibit: {
         src: 'assets/portfolio/kotomino-workbench.webp',
-        alt: 'Kotomino 网页工作台：左边输入二阶矩阵，右边显示特征向量与线性变换图解。',
-        caption: '网页工作台实拍 · 输入二阶矩阵，查看特征向量与变换图解',
+        alt: 'Kotomino 网页工作台左侧是二阶矩阵输入，右侧是网格与特征方向。',
+        caption: '网页工作台实拍 · 左边输入矩阵，右边看向量如何变化。',
       },
-      highlights: ['输入矩阵，计算行列式、秩和逆矩阵', '通过图解观察线性变换', 'Android 版支持截图识别输入'],
       summary: '支持矩阵计算与可视化，把行列式、秩和线性变换放进同一个工作台。',
       tags: ['Android', 'React', '线性代数'],
       links: [{ label: '查看源码', href: 'https://github.com/gangqipengye-hub/linear-algebra-calculator' }],
     },
     {
-      title: '剑与魔法：黑·天际线', kind: '幻想调查 RPG', mark: 'S/M', slug: 'sword-and-magic', accent: '#ffd194',
+      title: '剑与魔法：黑·天际线', kind: '幻想调查 RPG', slug: 'sword-and-magic', accent: '#ffd194',
       image: { src: 'assets/portfolio/sluice.svg', alt: '绘有水闸、西阀与东侧通道的灾后水道示意图' },
       coverNote: '灰橡镇 · 水闸示意',
       featureLabel: '剑与魔法',

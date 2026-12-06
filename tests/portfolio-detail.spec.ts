@@ -134,7 +134,12 @@ test('desktop editorial spread shows original covers and the real Kotomino exhib
   const image = archive.locator('figure img');
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(800);
-  await expect(archive.getByText('网页工作台实拍', { exact: false })).toBeVisible();
+  await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['想解决什么', '实际做了什么', '从哪里能验证']);
+  await expect(archive.locator('figcaption')).toHaveText('网页工作台实拍 · 左边输入矩阵，右边看向量如何变化。');
+  await expect(archive.getByRole('link', { name: '查看源码', exact: true }))
+    .toHaveAttribute('href', 'https://github.com/gangqipengye-hub/linear-algebra-calculator');
+  await expect(archive.getByRole('link', { name: '核对网页工作台原图' })).toHaveAttribute('href', /11-eigen-diagram[.]png$/);
+  await expect(archive.getByText(/真机实测待核验/)).toBeVisible();
 });
 
 test('320px mobile project index remains readable when a configured cover fails', async ({ page }) => {
@@ -143,11 +148,12 @@ test('320px mobile project index remains readable when a configured cover fails'
   await page.goto('/portfolio.html#/projects');
   await expect(page.locator('.boot-screen')).toHaveCount(0);
   const card = page.getByRole('link', { name: '查看项目：MeTube' });
-  await expect(card.locator('.work-cover__mark')).toHaveText('MT');
+  await expect(card).toContainText('打开档案');
+  await expect(card.locator('.work-cover')).toHaveCount(0);
   await expect(card.getByText('媒体库 · 界面示意')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await card.click();
   await expect(page.getByRole('dialog', { name: 'MeTube' })).toBeVisible();
-  await expect(page.locator(".work-cover--hero")).toHaveCSS("transform", "none");
+  await expect(page.locator('.work-cover--hero')).toHaveCount(0);
   expect(await page.locator('.work-detail__panel').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

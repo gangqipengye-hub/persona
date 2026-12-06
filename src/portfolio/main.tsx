@@ -10,7 +10,7 @@ import PageMasthead from '../components/layout/PageMasthead';
 import PageShell from '../components/layout/PageShell';
 import MainMenu from '../components/menu/MainMenu';
 import CharacterStage from '../components/character/CharacterStage';
-import { ArrowUpRight } from '../components/ui/Icons';
+import { ArrowUpRight, ChevronDown } from '../components/ui/Icons';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { MENU_PATHS } from '../content/menuRoutes';
@@ -113,18 +113,16 @@ const fxNames: Record<TransitionType, string> = {
   ripple: '涟漪扩散', slide: '条带滑切', redcut: '红色切片', bleed: '墨迹渗透', battle: '交锋切镜',
 };
 
-function Stage({ about }: { about: boolean }) {
+function Stage({ about, portrait, onError }: { about: boolean; portrait: string; onError: () => void }) {
   const { go } = useTransition();
-  const [failed, setFailed] = useState(false);
-  const portrait = !failed && localAsset(data.portrait?.src);
   return (
-    <div className="portfolio-stage" onErrorCapture={() => { if (portrait) setFailed(true); }}>
+    <div className="portfolio-stage" onErrorCapture={onError}>
       <CharacterStage
         character={{
           id: 'portfolio:owner', name: data.name, codename: brand, kanji: '作品',
           role: '个人档案', quote: '', bio: '', stats: [], source: 'builtin',
-          image: portrait || profile, imageWidth: portrait ? data.portrait?.width || 600 : 600,
-          imageHeight: portrait ? data.portrait?.height || 780 : 780, hasAlpha: !portrait || Boolean(data.portrait?.hasAlpha),
+          image: portrait, imageWidth: data.portrait?.width || 600,
+          imageHeight: data.portrait?.height || 780, hasAlpha: Boolean(data.portrait?.hasAlpha),
         }}
         portfolio={{ object: profile, spark }}
         introDelay={1020}
@@ -141,23 +139,28 @@ const projectAccent = (project: PortfolioProject) =>
 const coverDuration = { duration: 0.48, ease: [0.22, 0.74, 0.24, 1] as const };
 const featuredCover = (slug: string) => 'featured-cover-' + slug;
 
-function FeaturedArtwork({ project, shared }: { project: PortfolioProject; shared?: string }) {
+function useProjectArtwork(project: PortfolioProject) {
   const [failed, setFailed] = useState(false);
-  const source = !failed && localAsset(project.image?.src);
+  const src = failed ? undefined : localAsset(project.image?.src);
+  return { src, onError: () => setFailed(true) };
+}
+
+function FeaturedArtwork({ project, shared }: { project: PortfolioProject; shared?: string }) {
+  const { src, onError } = useProjectArtwork(project);
+  if (!src) return null;
   return (
     <motion.figure className="featured-work__frame" layoutId={shared} transition={{ layout: coverDuration }}>
       <div className="featured-work__art">
-        {source
-          ? <img src={source} alt={project.image?.alt ?? ''} onError={() => setFailed(true)} />
-          : <span className="featured-work__mark" aria-hidden="true">{project.mark}</span>}
+        <img src={src} alt={project.image?.alt ?? ''} onError={onError} />
       </div>
-      {source && project.coverNote && <figcaption>{project.coverNote}</figcaption>}
+      {project.coverNote?.trim() && <figcaption>{project.coverNote}</figcaption>}
     </motion.figure>
   );
 }
 
-function FeaturedWork({ archiveSlug, opener, reduced }: {
+function FeaturedWork({ archiveSlug, heading, opener, reduced }: {
   archiveSlug?: string;
+  heading: RefObject<HTMLHeadingElement | null>;
   opener: RefObject<HTMLAnchorElement | null>;
   reduced: boolean;
 }) {
@@ -204,7 +207,7 @@ function FeaturedWork({ archiveSlug, opener, reduced }: {
   return (
     <section className="featured-work" aria-labelledby="featured-work-title" data-enter>
       <header className="featured-work__head">
-        <h2 id="featured-work-title">精选项目</h2>
+        <h2 id="featured-work-title" ref={heading} tabIndex={-1}>精选作品</h2>
         <Link className="featured-work__all" to={MENU_PATHS.projects}
           onClick={(event) => open(event, MENU_PATHS.projects)}>全部项目 <ArrowUpRight /></Link>
       </header>
@@ -228,16 +231,17 @@ function FeaturedWork({ archiveSlug, opener, reduced }: {
             data-switching={active && selection.switched ? '' : undefined}
             style={{ '--feature-accent': projectAccent(project) } as CSSProperties}>
             {active && <>
-              <FeaturedArtwork project={project} shared={reduced ? undefined : featuredCover(slug)} />
               <div className="featured-work__caption">
                 <div className="featured-work__copy">
                   <p className="featured-work__kind">{project.kind}</p>
                   <h3>{project.title}</h3>
-                  <p className="featured-work__description">{project.teaser?.trim() || project.summary}</p>
+                  {(project.teaser?.trim() || project.summary.trim()) &&
+                    <p className="featured-work__description">{project.teaser?.trim() || project.summary}</p>}
                 </div>
                 <Link className="featured-work__open" ref={opener} to={path} aria-label={'打开项目档案：' + project.title}
                   onClick={(event) => open(event, path)}>打开项目档案 <ArrowUpRight /></Link>
               </div>
+              <FeaturedArtwork project={project} shared={reduced ? undefined : featuredCover(slug)} />
             </>}
           </div>
         );
@@ -265,10 +269,11 @@ function useManualScrollRestoration() {
 function Home({ archive }: { archive?: FeaturedArchive }) {
   const featured = featuredProjects.length > 0;
   const [portraitFailed, setPortraitFailed] = useState(false);
-  const portrait = featured && !portraitFailed && localAsset(data.portrait?.src);
+  const portrait = !portraitFailed && localAsset(data.portrait?.src);
   const { key } = useLocation();
   const navigate = useNavigate();
   const reduced = usePrefersReducedMotion();
+  const showcaseHeading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLAnchorElement>(null);
   const returnOrigin = useRef<FeaturedOrigin | null>(null);
   const closing = useRef(false);
@@ -304,18 +309,26 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
   return (
     <LayoutGroup id="featured-files">
       <PageShell connectToCover pageName="home" className="portfolio-home">
-        <div className="portfolio-home__layout">
+        <div className={'portfolio-home__layout' + (featured || portrait ? '' : ' portfolio-home__layout--text')}>
           <section className="portfolio-home__intro" aria-labelledby="home-title">
-            {(portrait || filled(data.name)) && <div className="portfolio-home__byline" data-enter>
-              {portrait && <img src={portrait} alt="" width="44" height="44" onError={() => setPortraitFailed(true)} />}
-              <span>{data.name}</span>
+            {((featured && portrait) || filled(data.name)) && <div className="portfolio-home__byline" data-enter>
+              {featured && portrait && <img src={portrait} alt="" width="44" height="44" onError={() => setPortraitFailed(true)} />}
+              {filled(data.name) && <span>{data.name}</span>}
             </div>}
             <h1 id="home-title" className="portfolio-home__title" data-enter data-page-focus tabIndex={-1}>{data.headline}</h1>
-            {data.introduction && <p className="portfolio-home__lead" data-enter>{data.introduction}</p>}
+            {filled(data.introduction) && <p className="portfolio-home__lead" data-enter>{data.introduction}</p>}
+            {featured && <div data-enter>
+              <button type="button" className="portfolio-home__primary" onClick={() => {
+                showcaseHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+                showcaseHeading.current?.focus({ preventScroll: true });
+              }}>看精选作品 <ChevronDown /></button>
+            </div>}
           </section>
-          {featured ? <FeaturedWork archiveSlug={archive?.slug} opener={opener} reduced={reduced} /> : <div className="home__right portfolio-home__portrait">
-            <Stage about={!!biography.length} />
-          </div>}
+          {featured
+            ? <FeaturedWork archiveSlug={archive?.slug} heading={showcaseHeading} opener={opener} reduced={reduced} />
+            : portrait && <div className="home__right portfolio-home__portrait">
+              <Stage about={!!biography.length} portrait={portrait} onError={() => setPortraitFailed(true)} />
+            </div>}
           <div className="portfolio-home__menu"><MainMenu introDelay={1020} showSound={false} touchFeedback /></div>
         </div>
       </PageShell>
@@ -327,18 +340,21 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
   );
 }
 
-type CoverProps = { project: PortfolioProject; index: number; shared?: string; hero?: boolean };
-function ProjectCover({ project, index, shared, hero = false }: CoverProps) {
-  const [failed, setFailed] = useState(false);
-  const local = localAsset(project.image?.src);
-  const hasArt = Boolean(local && !failed);
+type ProjectViewProps = { project: PortfolioProject; index: number; shared?: string };
+
+function ProjectCover({ project, index, shared, src, onError, hero = false }: ProjectViewProps & {
+  src: string;
+  onError: () => void;
+  hero?: boolean;
+}) {
   return (
-    <motion.div className={`work-cover${hero ? ' work-cover--hero' : ''}${hasArt ? ' work-cover--art' : ''}`} layoutId={shared}
+    <motion.div className={'work-cover' + (hero ? ' work-cover--hero' : '')} layoutId={shared}
       transition={{ layout: coverDuration }}>
-      {hasArt
-        ? <img className="work-cover__image" src={local} alt={project.image?.alt ?? ''} loading={hero || index === 1 ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
-        : <span className="work-cover__mark" aria-hidden="true">{project.mark}</span>}
-      <span className="work-cover__code"><span aria-hidden="true">{number(index)} /</span> {(hasArt && project.coverNote) || '项目档案'}</span>
+      <img className="work-cover__image" src={src} alt={project.image?.alt ?? ''}
+        loading={hero || index === 1 ? 'eager' : 'lazy'} onError={onError} />
+      {project.coverNote?.trim() && <span className="work-cover__code">
+        <span aria-hidden="true">{number(index)} /</span> {project.coverNote}
+      </span>}
     </motion.div>
   );
 }
@@ -348,34 +364,45 @@ function ProjectCard({ project, index, reduced, onOpen }: {
   onOpen: (slug: string) => void;
 }) {
   const slug = projectSlugs.get(project);
-  const cover = <ProjectCover project={project} index={index} shared={!reduced && slug ? `cover-${slug}` : undefined} />;
+  const { src, onError } = useProjectArtwork(project);
+  const cover = src && <ProjectCover project={project} index={index} src={src} onError={onError}
+    shared={!reduced && slug ? 'cover-' + slug : undefined} />;
+  const link = slug ? {
+    id: 'work-' + slug,
+    to: projectPath(slug),
+    state: { fromProjects: true },
+    'aria-label': '查看项目：' + project.title,
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onOpen(slug);
+    },
+  } : undefined;
+  const tags = project.tags?.filter(filled) ?? [];
+  const links = usableLinks(project.links);
   return (
-    <article className="work" data-enter style={{ '--work-accent': projectAccent(project) } as CSSProperties}>
-      {slug ? <Link className="work-open" id={`work-${slug}`} to={projectPath(slug)} state={{ fromProjects: true }}
-        aria-label={`查看项目：${project.title}`}
-        onClick={(event) => {
-          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onOpen(slug);
-        }}>
+    <article className={src ? 'work' : 'work work--text'} data-enter
+      style={{ '--work-accent': projectAccent(project) } as CSSProperties}>
+      {cover && link ? <Link {...link} className="work-open">
         {cover}<span className="work-open__cue" aria-hidden="true">打开档案 <ArrowUpRight /></span>
       </Link> : cover}
       <div className="work-body">
-        <p className="work-kind"><span aria-hidden="true">{number(index)} / </span>{project.kind}</p>
+        {filled(project.kind) && <p className="work-kind"><span aria-hidden="true">{number(index)} / </span>{project.kind}</p>}
         <h2>{project.title}</h2>
-        <p>{project.summary}</p>
-        {!!project.tags?.filter(filled).length && <ul className="work-tags" aria-label="项目技术">
-          {project.tags.filter(filled).map((tag, i) => <li key={tag + i}>{tag}</li>)}
+        {filled(project.summary) && <p>{project.summary}</p>}
+        {!src && link && <Link {...link} className="work-open work-open--text">打开档案 <ArrowUpRight /></Link>}
+        {tags.length > 0 && <ul className="work-tags" aria-label="项目技术">
+          {tags.map((tag, i) => <li key={tag + i}>{tag}</li>)}
         </ul>}
-        <div className="work-links">{usableLinks(project.links).map((link, i) => (
-          <a key={link.href + i} href={link.href} aria-label={project.title + '：' + link.label}>
-            {link.label} <ArrowUpRight />
+        {links.length > 0 && <div className="work-links">{links.map((item, i) => (
+          <a key={item.href + i} href={item.href} aria-label={project.title + '：' + item.label}>
+            {item.label} <ArrowUpRight />
           </a>
-        ))}</div>
+        ))}</div>}
       </div>
     </article>
   );
 }
 
-function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回项目列表' }: CoverProps & {
+function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回项目列表' }: ProjectViewProps & {
   onClose: () => void;
   closeLabel?: string;
 }) {
@@ -383,48 +410,81 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
   const present = useIsPresent();
   const reduced = usePrefersReducedMotion();
   useFocusTrap(dialogRef, present, onClose);
+  const { src, onError } = useProjectArtwork(project);
   const [exhibitFailed, setExhibitFailed] = useState(false);
   const exhibit = project.exhibit;
   const exhibitSrc = localAsset(exhibit?.src);
+  const exhibitFigure = exhibit && exhibitSrc && !exhibitFailed && <figure className="work-detail__exhibit">
+    <img src={exhibitSrc} alt={exhibit.alt} width="1200" height="794" loading="lazy" onError={() => setExhibitFailed(true)} />
+    {filled(exhibit.caption) && <figcaption>{exhibit.caption}</figcaption>}
+  </figure>;
   const actions = usableLinks(project.links);
+  const study = project.caseStudy;
+  const problem = study?.problem?.trim();
+  const implementation = study?.implementation?.filter(filled) ?? [];
+  const verification = study?.verification?.trim();
+  const evidence = [...actions, ...usableLinks(study?.evidence)];
+  const showCase = Boolean(study && (problem || implementation.length || exhibitFigure || evidence.length));
+  const summary = project.brief?.trim() || project.summary.trim();
+  const highlights = project.highlights?.filter(filled) ?? [];
+  const intro = (
+    <header className={showCase ? 'work-detail__intro work-case__intro' : 'work-detail__intro'}>
+      <div>
+        {filled(project.kind) && <p className="work-detail__kind">{project.kind}</p>}
+        <h2 id="project-detail-title">{project.title}</h2>
+        {!showCase && summary && <p className="work-detail__summary">{summary}</p>}
+      </div>
+      {!showCase && actions.length > 0 && <div className="work-detail__actions">
+        <span aria-hidden="true">项目链接</span>
+        <div className="work-links">{actions.map((link, i) => (
+          <a key={link.href + i} href={link.href}>{link.label} <ArrowUpRight /></a>
+        ))}</div>
+      </div>}
+    </header>
+  );
   return createPortal(
     <motion.div className="work-detail" layoutRoot style={{ '--work-accent': projectAccent(project) } as CSSProperties}
       aria-hidden={!present} inert={!present}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0 : 0.24 }}>
       <button className="work-detail__scrim" type="button" aria-label="关闭项目详情" tabIndex={-1} onClick={onClose} />
-      <motion.section className="work-detail__panel" ref={dialogRef} role="dialog" aria-modal="true"
-        aria-labelledby="project-detail-title" layoutScroll>
+      <motion.section className={showCase ? 'work-detail__panel work-detail__panel--case' : 'work-detail__panel'}
+        ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" layoutScroll>
         <div className="work-detail__index"><span>作品档案 <b>{number(index)}</b></span>
           <button type="button" data-autofocus onClick={onClose}>← <span>{closeLabel}</span></button>
         </div>
-        <ProjectCover project={project} index={index} shared={shared} hero />
+        {showCase && intro}
+        {src && <ProjectCover project={project} index={index} shared={shared} src={src} onError={onError} hero />}
         <motion.div className="work-detail__copy"
           initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduced ? 0 : 0.26, delay: shared ? 0.15 : 0 }}>
-          <header className="work-detail__intro">
-            <div>
-              <p className="work-detail__kind">{project.kind}</p>
-              <h2 id="project-detail-title">{project.title}</h2>
-              <p className="work-detail__summary">{project.brief || project.summary}</p>
-            </div>
-            {!!actions.length && <div className="work-detail__actions">
-              <span aria-hidden="true">项目链接</span>
-              <div className="work-links">{actions.map((link, i) => (
+          transition={{ duration: reduced ? 0 : 0.26, delay: src && shared ? 0.15 : 0 }}>
+          {showCase ? <div className="work-case">
+            {problem && <section className="work-case__section">
+              <h3>想解决什么</h3>
+              <p>{problem}</p>
+            </section>}
+            {(implementation.length > 0 || exhibitFigure) && <section className="work-case__section">
+              <h3>实际做了什么</h3>
+              {implementation.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+              {exhibitFigure}
+            </section>}
+            {evidence.length > 0 && <section className="work-case__section">
+              <h3>从哪里能验证</h3>
+              {verification && <p>{verification}</p>}
+              <div className="work-links">{evidence.map((link, i) => (
                 <a key={link.href + i} href={link.href}>{link.label} <ArrowUpRight /></a>
               ))}</div>
-            </div>}
-          </header>
-          {!!project.highlights?.filter(filled).length && <section className="work-detail__features" aria-label="项目亮点">
-            <h3>项目亮点</h3>
-            <ol className="work-detail__highlights">
-              {project.highlights.filter(filled).map((item, i) => <li key={item + i}><span aria-hidden="true">{number(i + 1)}</span>{item}</li>)}
-            </ol>
-          </section>}
-          {exhibit && exhibitSrc && !exhibitFailed && <figure className="work-detail__exhibit">
-            <img src={exhibitSrc} alt={exhibit.alt} width="1200" height="794" loading="lazy" onError={() => setExhibitFailed(true)} />
-            <figcaption>{exhibit.caption}</figcaption>
-          </figure>}
+            </section>}
+          </div> : <>
+            {intro}
+            {highlights.length > 0 && <section className="work-detail__features" aria-label="项目亮点">
+              <h3>项目亮点</h3>
+              <ol className="work-detail__highlights">
+                {highlights.map((item, i) => <li key={item + i}><span aria-hidden="true">{number(i + 1)}</span>{item}</li>)}
+              </ol>
+            </section>}
+            {exhibitFigure}
+          </>}
         </motion.div>
       </motion.section>
     </motion.div>, document.body,

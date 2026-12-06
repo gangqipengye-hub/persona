@@ -5,11 +5,11 @@ test('desktop cover keeps illustration, teaser and archive destination in sync',
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/portfolio.html');
   await expect(page.locator('.boot-screen')).toHaveCount(0);
-  const shelf = page.getByRole('region', { name: '精选项目' });
+  const shelf = page.getByRole('region', { name: '精选作品' });
   const covers = [
+    { label: 'Kotomino', asset: 'kotomino.svg', slug: 'kotomino', teaser: '再看它怎样把方格拉成平行四边形。' },
     { label: 'MeTube', asset: 'metube.svg', slug: 'metube', teaser: '在一个本地媒体库里找片、收藏和播放。' },
     { label: '剑与魔法', asset: 'sluice.svg', slug: 'sword-and-magic', teaser: '一张沾泥的字条却说还有第三个人活着。' },
-    { label: 'Kotomino', asset: 'kotomino.svg', slug: 'kotomino', teaser: '再看它怎样把方格拉成平行四边形。' },
   ];
 
   for (const [index, work] of covers.entries()) {
@@ -25,6 +25,7 @@ test('desktop cover keeps illustration, teaser and archive destination in sync',
     await expect(shelf.getByRole('tabpanel')).toHaveCount(1);
   }
 
+  await shelf.getByRole('tab', { name: 'Kotomino' }).click();
   const cover = shelf.getByRole('tabpanel', { name: 'Kotomino' });
   await expect(cover.getByRole('img')).toHaveCSS('animation-name', 'featured-art-reveal');
   await cover.getByRole('link', { name: '打开项目档案：Kotomino' }).click();
@@ -68,17 +69,18 @@ test('keyboard reaches the cover tabs, wraps selection and opens the matching ar
   await page.goto('/portfolio.html');
   await expect(page.locator('#home-title')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: '看精选作品' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '精选作品', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: '全部项目' })).toBeFocused();
   await page.keyboard.press('Tab');
-  const first = page.getByRole('tab', { name: 'MeTube' });
+  const kotomino = page.getByRole('tab', { name: 'Kotomino' });
   const last = page.getByRole('tab', { name: '剑与魔法' });
-  await expect(first).toBeFocused();
+  await expect(kotomino).toBeFocused();
   await page.keyboard.press('End');
   await expect(last).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(first).toBeFocused();
-  await page.keyboard.press('ArrowRight');
-  const kotomino = page.getByRole('tab', { name: 'Kotomino' });
   await expect(kotomino).toBeFocused();
   await expect(kotomino).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Tab');
@@ -100,6 +102,7 @@ test('system reduced motion opens and closes the archive without cover movement'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/portfolio.html');
   await expect(page.locator('.boot-screen')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'MeTube' }).click();
   await page.getByRole('tab', { name: 'Kotomino' }).click();
   const cover = page.getByRole('tabpanel', { name: 'Kotomino' });
   const image = cover.getByRole('img');
@@ -235,13 +238,95 @@ test('custom order, labels and summaries work when a configured cover is unavail
   await expect(page.getByText('新署名', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('我的档案');
   await expect(page.getByRole('tab')).toHaveText(['第二项', '第一个档案']);
-  const shelf = page.getByRole('region', { name: '精选项目' });
+  const shelf = page.getByRole('region', { name: '精选作品' });
   let cover = shelf.getByRole('tabpanel', { name: '第二项' });
   await expect(cover.getByText('橱窗简介。')).toBeVisible();
-  await expect(cover.locator('.featured-work__mark')).toHaveText('B');
+  await expect(cover.locator('.featured-work__frame')).toHaveCount(0);
   await shelf.getByRole('tab', { name: '第一个档案' }).click();
   cover = shelf.getByRole('tabpanel', { name: '第一个档案' });
-  await expect(cover.locator('.featured-work__mark')).toHaveText('A');
+  await expect(cover.locator('.featured-work__frame')).toHaveCount(0);
   await expect(cover.getByText('列表摘要。')).toBeVisible();
   await expect(cover.getByRole('link', { name: /打开项目档案/ })).toHaveAttribute('href', '#/projects/first');
+});
+
+
+test('a 320px first screen presents the introduction and action before the artwork', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto('/portfolio.html');
+    const lead = page.locator('.portfolio-home__lead');
+    const primary = page.getByRole('button', { name: '看精选作品' });
+    await expect(lead).toBeInViewport({ ratio: 1 });
+    await expect(primary).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('heading', { level: 3, name: 'Kotomino' })).toBeInViewport({ ratio: 1 });
+    const opener = page.getByRole('link', { name: '打开项目档案：Kotomino' });
+    expect((await opener.boundingBox())!.y).toBeLessThan((await page.locator('.featured-work__frame:visible').boundingBox())!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await primary.tap();
+    await expect(page.getByRole('heading', { name: '精选作品', exact: true })).toBeFocused();
+    await opener.tap();
+    const dialog = page.getByRole('dialog', { name: 'Kotomino' });
+    await expect(dialog.getByRole('heading', { name: '想解决什么' })).toBeVisible();
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await dialog.getByRole('button', { name: '返回首页' }).tap();
+    await expect(opener).toBeFocused();
+    await expect(page.getByRole('tab', { name: 'Kotomino' })).toHaveAttribute('aria-selected', 'true');
+  } finally { await context.close(); }
+});
+
+test('short landscape shows useful home content and keeps the index and archive reachable', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 740, height: 360 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto('/portfolio.html');
+    await expect(page.getByRole('button', { name: '看精选作品' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('heading', { level: 3, name: 'Kotomino' })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(740);
+    await page.getByRole('button', { name: 'Open site index' }).tap();
+    const menu = page.getByRole('dialog', { name: 'Site index' });
+    await expect(menu.getByRole('button', { name: 'Close index' })).toBeInViewport({ ratio: 1 });
+    const settings = menu.getByRole('button', { name: /动效设置/ });
+    await settings.scrollIntoViewIfNeeded();
+    await expect(settings).toBeInViewport();
+    await menu.getByRole('button', { name: 'Close index' }).tap();
+    await expect(menu).toHaveCount(0);
+    await page.getByRole('link', { name: '打开项目档案：Kotomino' }).tap();
+    const archive = page.getByRole('dialog', { name: 'Kotomino' });
+    await expect(archive.getByRole('heading', { level: 2, name: 'Kotomino' })).toBeInViewport({ ratio: 1 });
+    await expect(archive.getByRole('heading', { name: '想解决什么' })).toBeInViewport();
+    expect(await archive.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  } finally { await context.close(); }
+});
+
+test('a new template with no portrait, artwork, contact or evidence keeps its text and navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/src/portfolio/portfolio.config.ts', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: 'export const portfolio = ' + JSON.stringify({
+      name: '模板署名', brand: 'TEST', headline: '我的作品', introduction: '我制作整理资料的小工具。',
+      projects: [{
+        title: '资料索引', kind: '工具', summary: '浏览整理好的资料。', slug: 'sample',
+        caseStudy: { problem: '需要从多个入口查找同一份资料。', implementation: ['把入口整理到一个索引。'], verification: '空证据区域' },
+      }],
+      contact: [],
+    }) }));
+  await page.goto('/portfolio.html');
+  await expect(page.getByText('模板署名', { exact: true })).toBeVisible();
+  await expect(page.locator('.portfolio-home__byline img, .featured-work__frame')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /联系方式/ })).toHaveCount(0);
+  const primary = page.getByRole('button', { name: '看精选作品' });
+  await primary.click();
+  await expect(page.getByRole('heading', { name: '精选作品', exact: true })).toBeFocused();
+  const opener = page.getByRole('link', { name: '打开项目档案：资料索引' });
+  await opener.click();
+  const archive = page.getByRole('dialog', { name: '资料索引' });
+  await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['想解决什么', '实际做了什么']);
+  await expect(archive.locator('figure, .work-cover, .work-links')).toHaveCount(0);
+  await expect(archive.getByText('空证据区域')).toHaveCount(0);
+  await archive.getByRole('button', { name: '返回首页' }).click();
+  await expect(opener).toBeFocused();
 });
