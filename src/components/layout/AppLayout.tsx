@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { useConfig } from '../../app/ConfigProvider';
 import { useTransition } from '../../transitions/transitionContext';
+import { BootRevealReady } from '../../hooks/useRevealTrigger';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { menuKeyFromPath } from '../../content/menuRoutes';
 import { audioEngine } from '../../utils/audio';
@@ -53,6 +54,8 @@ export default function AppLayout({ portfolio = false }: { portfolio?: boolean }
   const { phase } = useTransition();
   const reduced = usePrefersReducedMotion();
   const location = useLocation();
+  const [bootReady, setBootReady] = useState(false);
+  const revealBoot = useCallback(() => setBootReady(true), []);
   const [indexOpen, setIndexOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
   const currentKey = menuKeyFromPath(location.pathname);
@@ -197,11 +200,11 @@ export default function AppLayout({ portfolio = false }: { portfolio?: boolean }
         <span ref={progressRef} />
       </div>
       <main id="main-content" className="app__main" tabIndex={-1}>
-        <Outlet />
+        <BootRevealReady.Provider value={portfolio ? bootReady : null}><Outlet /></BootRevealReady.Provider>
       </main>
       <StatusTicker />
       <MenuOverlay portfolio={portfolio} open={indexOpen} onClose={closeIndex} />
-      <BootScreen brand={portfolio ? config.content.siteTitle : undefined} />
+      <BootScreen brand={portfolio ? config.content.siteTitle : undefined} onLifted={portfolio ? revealBoot : undefined} />
       {!portfolio && <AudioBridge />}
       <div className="app__edge app__edge--left" aria-hidden="true">
         <span>{portfolio ? "SELECTED WORK / INDEX" : "FRAME 001 — 006"}</span>

@@ -41,7 +41,7 @@ const faceSheet = new Promise<void>((resolve) => {
   document.head.append(link);
 });
 
-export default function BootScreen({ brand }: { brand?: string } = {}) {
+export default function BootScreen({ brand, onLifted }: { brand?: string; onLifted?: () => void } = {}) {
   const letters = brand ? Array.from(brand).slice(0, 12) : WORD;
   const rootRef = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
@@ -56,6 +56,7 @@ export default function BootScreen({ brand }: { brand?: string } = {}) {
     let timer: number | undefined;
     const liftAway = () => {
       setDone(true);
+      onLifted?.();
     };
     const context = gsap.context(() => {
       // fonts.ready alone can settle before any subset has been requested, so
@@ -136,7 +137,7 @@ export default function BootScreen({ brand }: { brand?: string } = {}) {
     }, root);
 
     return () => { active = false; window.clearTimeout(timer); context.revert(); };
-  }, [brand, reduced]);
+  }, [brand, reduced, onLifted]);
 
   if (done) return null;
 

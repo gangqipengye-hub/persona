@@ -1,5 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTransition } from '../transitions/transitionContext';
+
+// Null keeps the legacy per-page entrance timer.
+export const BootRevealReady = createContext<boolean | null>(null);
 
 interface Options {
   initialDelay?: number;
@@ -9,6 +12,7 @@ interface Options {
 }
 
 export function useRevealTrigger(callback: () => void | (() => void), options: Options = {}): void {
+  const bootReady = useContext(BootRevealReady);
   const { phase, revealToken } = useTransition();
   const callbackRef = useRef(callback);
   const initialDoneRef = useRef(false);
@@ -55,11 +59,16 @@ export function useRevealTrigger(callback: () => void | (() => void), options: O
       initialDoneRef.current = true;
       return;
     }
-    if (initialDoneRef.current || !onInitial) return;
+    if (initialDoneRef.current || !onInitial || bootReady === false) return;
+    if (bootReady === true) {
+      initialDoneRef.current = true;
+      run();
+      return;
+    }
     const timer = window.setTimeout(() => {
       initialDoneRef.current = true;
       run();
     }, initialDelay);
     return () => window.clearTimeout(timer);
-  }, [phase, revealToken, initialDelay, revealDelay, onInitial]);
+  }, [phase, revealToken, initialDelay, revealDelay, onInitial, bootReady]);
 }
