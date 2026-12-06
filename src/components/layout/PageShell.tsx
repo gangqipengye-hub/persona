@@ -35,8 +35,9 @@ export default function PageShell({ children, className = '', pageName, connectT
         speed: config.effects.animationSpeed,
         connectToCover,
       });
-      const title = root.querySelector<HTMLElement>('[data-page-focus]');
-      title?.focus({ preventScroll: true });
+      if (!document.activeElement?.closest('[role="dialog"][aria-modal="true"]')) {
+        root.querySelector<HTMLElement>('[data-page-focus]')?.focus({ preventScroll: true });
+      }
       return () => { entry.kill(); detach(); };
     },
     { initialDelay: 950, revealDelay: reduced ? 0 : 150, syncReveal: connectToCover },

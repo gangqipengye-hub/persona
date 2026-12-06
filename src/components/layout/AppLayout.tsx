@@ -208,7 +208,7 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
       </a>
       <Backdrop />
       <FilterDefs />
-      <ParticleField />
+      <ParticleField paused={archiveOpen || phase !== 'idle'} />
       <CursorFx />
       <SiteHeader portfolio={portfolio} showSound={!portfolio} indexOpen={showIndex} onOpenIndex={openIndex} />
       <div className="app__progress" aria-hidden="true">

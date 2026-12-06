@@ -2,6 +2,28 @@ import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce' });
 
+test('the index keeps focus when a pending page entrance finishes', async ({ page }) => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  await page.setViewportSize({ width: 390, height: 380 });
+  await page.goto('/projects');
+  await page.clock.runFor(400);
+  await expect(page.locator('[data-page-focus]')).toBeAttached();
+  const opener = page.getByRole('button', { name: 'Open site index' });
+  await opener.evaluate((button: HTMLButtonElement) => {
+    button.focus();
+    button.click();
+  });
+  const dialog = page.getByRole('dialog', { name: 'Site index' });
+  const close = dialog.getByRole('button', { name: 'Close index' });
+  await expect(close).toBeAttached();
+  await page.clock.runFor(250);
+  await expect(close).toBeFocused();
+  await page.clock.runFor(1300);
+  await expect(close).toBeFocused();
+});
+
 for (const viewport of [{ width: 390, height: 380 }, { width: 740, height: 360 }]) {
   test(`index reaches its last route at ${viewport.width} × ${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);

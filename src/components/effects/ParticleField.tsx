@@ -14,11 +14,18 @@ interface Mote {
   alpha: number;
 }
 
-export default function ParticleField() {
+export default function ParticleField({ paused }: { paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const syncAnimation = useRef<(() => void) | null>(null);
   const { config } = useConfig();
   const reduced = usePrefersReducedMotion();
   const enabled = config.theme.effects.particles && !reduced;
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    syncAnimation.current?.();
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -32,7 +39,6 @@ export default function ParticleField() {
     let motes: Mote[] = [];
     let frame = 0;
     let last = performance.now();
-    let visible = document.visibilityState === "visible";
 
     const makeMote = (randomY = true): Mote => {
       const red = Math.random() > 0.55;
@@ -64,13 +70,7 @@ export default function ParticleField() {
     };
 
     const draw = (time: number) => {
-      frame = 0;
-      if (!visible) return;
       frame = requestAnimationFrame(draw);
-      if (document.documentElement.classList.contains('pc-transitioning')) {
-        last = time;
-        return;
-      }
       const delta = Math.min(40, time - last) / 1000;
       last = time;
       const speed = config.effects.animationSpeed;
@@ -91,25 +91,26 @@ export default function ParticleField() {
       }
     };
 
-    const onVisibility = () => {
-      visible = document.visibilityState === 'visible';
-      last = performance.now();
-      if (!visible) {
+    const sync = () => {
+      if (pausedRef.current || document.hidden) {
         cancelAnimationFrame(frame);
         frame = 0;
       } else if (!frame) {
+        last = performance.now();
         frame = requestAnimationFrame(draw);
       }
     };
 
     resize();
+    syncAnimation.current = sync;
     window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', onVisibility);
-    if (visible) frame = requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', sync);
+    sync();
     return () => {
+      syncAnimation.current = null;
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, [enabled, config.theme.colors.primary, config.theme.colors.foreground, config.effects.animationSpeed]);
 

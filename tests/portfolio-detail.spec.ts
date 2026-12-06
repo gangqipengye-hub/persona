@@ -87,6 +87,38 @@ test('direct link and unknown project keep normal reading and navigation in redu
   await expect(page.getByRole('link', { name: '查看全部项目' })).toBeVisible();
 });
 
+test('repeated close requests consume only one archive history entry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/portfolio.html#/projects');
+  await expect(page.locator('.boot-screen')).toHaveCount(0);
+  const card = page.getByRole('link', { name: '查看项目：MeTube' });
+  await card.click();
+  const close = page.getByRole('button', { name: '返回项目列表' });
+  await expect(close).toBeFocused();
+  const requests = await close.evaluate((button: HTMLButtonElement) => {
+    const go = history.go;
+    const steps: (number | undefined)[] = [];
+    history.go = (step) => {
+      steps.push(step);
+      if (steps.length === 1) go.call(history, step);
+    };
+    try {
+      button.click();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return steps;
+    } finally {
+      history.go = go;
+    }
+  });
+  expect(requests).toEqual([-1]);
+  await expect(page).toHaveURL(/#\/projects$/);
+  await expect(card).toBeFocused();
+  await page.goForward();
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(page).toHaveURL(/#\/projects$/);
+});
+
 test('archive owns keyboard focus and blocks the site index shortcut until it closes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/portfolio.html#/projects');

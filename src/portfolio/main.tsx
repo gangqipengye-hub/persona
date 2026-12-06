@@ -279,27 +279,19 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
   const showcaseHeading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLAnchorElement>(null);
   const returnOrigin = useRef<FeaturedOrigin | null>(null);
-  const closing = useRef(false);
   const origin = archive?.origin;
 
   useManualScrollRestoration();
   useArchiveScrollLock(Boolean(archive));
   useLayoutEffect(() => {
-    if (origin) {
-      returnOrigin.current = origin;
-      closing.current = false;
-    }
+    if (origin) returnOrigin.current = origin;
     const restore = origin ?? returnOrigin.current;
     if (restore && (origin || restore.homeKey === key)) {
       window.scrollTo({ top: restore.scrollY, behavior: 'instant' });
     }
   }, [origin, key]);
 
-  const close = useCallback(() => {
-    if (closing.current) return;
-    closing.current = true;
-    navigate(-1);
-  }, [navigate]);
+  const close = useCallback(() => navigate(-1), [navigate]);
 
   const restoreOpener = () => {
     const restore = returnOrigin.current;
@@ -412,7 +404,16 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
   const dialogRef = useRef<HTMLElement>(null);
   const present = useIsPresent();
   const reduced = usePrefersReducedMotion();
-  useFocusTrap(dialogRef, present, onClose);
+  const closing = useRef(false);
+  useLayoutEffect(() => {
+    if (present) closing.current = false;
+  }, [present]);
+  const close = () => {
+    if (!present || closing.current) return;
+    closing.current = true;
+    onClose();
+  };
+  useFocusTrap(dialogRef, present, close);
   const { src, onError } = useProjectArtwork(project);
   const [exhibitFailed, setExhibitFailed] = useState(false);
   const exhibit = project.exhibit;
@@ -450,11 +451,11 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
       aria-hidden={!present} inert={!present}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0 : 0.24 }}>
-      <button className="work-detail__scrim" type="button" aria-label="关闭项目详情" tabIndex={-1} onClick={onClose} />
+      <button className="work-detail__scrim" type="button" aria-label="关闭项目详情" tabIndex={-1} onClick={close} />
       <motion.section className={showCase ? 'work-detail__panel work-detail__panel--case' : 'work-detail__panel'}
         ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" layoutScroll>
         <div className="work-detail__index"><span>作品档案 <b>{number(index)}</b></span>
-          <button type="button" data-autofocus onClick={onClose}>← <span>{closeLabel}</span></button>
+          <button type="button" data-autofocus onClick={close}>← <span>{closeLabel}</span></button>
         </div>
         {showCase && intro}
         {src && <ProjectCover project={project} index={index} shared={shared} src={src} onError={onError} hero />}

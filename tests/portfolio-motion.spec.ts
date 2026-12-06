@@ -1,5 +1,38 @@
 import { expect, test } from '@playwright/test';
 
+test('the particle canvas pauses behind an archive and resumes when it closes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (this.canvas.classList.contains('particle-field')) {
+        const draws = Number(this.canvas.dataset.draws ?? 0);
+        this.canvas.dataset.draws = String(draws + 1);
+      }
+      return original.apply(this, args);
+    };
+  });
+  await page.goto('/portfolio.html#/projects');
+  await expect(page.locator('.boot-screen, [data-cover-entry]')).toHaveCount(0);
+  const canvas = page.locator('.particle-field');
+  const draws = async () => Number(await canvas.getAttribute('data-draws'));
+  await expect.poll(draws).toBeGreaterThan(0);
+
+  await page.getByRole('link', { name: '查看项目：MeTube' }).click();
+  const close = page.getByRole('button', { name: '返回项目列表' });
+  await expect(close).toBeFocused();
+  const pausedAt = await draws();
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 8; frame += 1) {
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  expect(await draws()).toBe(pausedAt);
+
+  await close.click();
+  await expect(page).toHaveURL(/#\/projects$/);
+  await expect.poll(draws).toBeGreaterThan(pausedAt);
+});
+
 test('portfolio content starts on the reveal beat, sweeps once, and settles with no overlap', async ({ page }) => {
   await page.goto('/portfolio.html');
   await expect(page.locator('.boot-screen')).toHaveCount(0);
