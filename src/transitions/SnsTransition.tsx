@@ -164,7 +164,7 @@ export default function SnsTransition({ run, phase, onCovered, onDone }: Transit
       </div>
       <img
         className="tr-sns__phone"
-        src={MEDIA.snsPhone}
+        src={run.art?.snsPhone ?? MEDIA.snsPhone}
         alt=""
         width="1344"
         height="1080"
@@ -196,12 +196,12 @@ export default function SnsTransition({ run, phase, onCovered, onDone }: Transit
           <em>/{run.direction === 'back' ? 'REWIND' : 'FORWARD'}</em>
         </div>
         <div className="tr-sns__card-foot">
-          <span>FROM — PHANTOM CUT</span>
+          <span>FROM — {run.brand ?? 'PHANTOM CUT'}</span>
           <span>PRIORITY / HIGH</span>
         </div>
       </div>
       <div className="tr-sns__meta">
-        <span>PHANTOM CUT / MESSAGE RELAY</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / MESSAGE RELAY</span>
         <span>
           {run.direction === 'back' ? 'REWIND TO' : 'DELIVER TO'} — {run.label.toUpperCase()}
         </span>

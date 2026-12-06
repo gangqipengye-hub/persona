@@ -119,11 +119,11 @@ export default function RedCutTransition({ run, phase, onCovered, onDone }: Tran
       <div className="tr-redcut__poster">
         <div
           className="tr-redcut__half tr-redcut__half--a"
-          style={{ backgroundImage: `url(${ART.mask})`, clipPath: CUT_A }}
+          style={{ backgroundImage: `url(${run.art?.mask ?? ART.mask})`, clipPath: CUT_A }}
         />
         <div
           className="tr-redcut__half tr-redcut__half--b"
-          style={{ backgroundImage: `url(${ART.mask})`, clipPath: CUT_B }}
+          style={{ backgroundImage: `url(${run.art?.mask ?? ART.mask})`, clipPath: CUT_B }}
         />
       </div>
       <div className="tr-redcut__frame" aria-hidden="true">
@@ -154,7 +154,7 @@ export default function RedCutTransition({ run, phase, onCovered, onDone }: Tran
         <em>{run.direction === 'back' ? 'SEAL THE CUT' : 'ONE CLEAN SLICE'}</em>
       </div>
       <div className="tr-meta tr-redcut__meta">
-        <span>PHANTOM CUT / BLADE {String(run.id % 99).padStart(2, '0')}</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / BLADE {String(run.id % 99).padStart(2, '0')}</span>
         <span>CUT OPEN — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

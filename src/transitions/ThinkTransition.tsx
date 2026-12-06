@@ -92,7 +92,7 @@ export default function ThinkTransition({ run, phase, onCovered, onDone }: Trans
       <div className="tr-think__iris">
         <img
           className="tr-think__eye"
-          src={MEDIA.jokerCutin}
+          src={run.art?.jokerCutin ?? MEDIA.jokerCutin}
           alt=""
           width="1920"
           height="1080"
@@ -118,7 +118,7 @@ export default function ThinkTransition({ run, phase, onCovered, onDone }: Trans
         <em>{run.direction === 'back' ? 'REWIND THE THOUGHT' : 'HOLD THAT FRAME'}</em>
       </div>
       <div className="tr-think__meta">
-        <span>PHANTOM CUT / TAKE {String(run.id % 99).padStart(2, '0')}</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / TAKE {String(run.id % 99).padStart(2, '0')}</span>
         <span>THINKING OF — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

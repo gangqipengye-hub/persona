@@ -41,7 +41,8 @@ const faceSheet = new Promise<void>((resolve) => {
   document.head.append(link);
 });
 
-export default function BootScreen() {
+export default function BootScreen({ brand }: { brand?: string } = {}) {
+  const letters = brand ? Array.from(brand).slice(0, 12) : WORD;
   const rootRef = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
   const reduced = usePrefersReducedMotion();
@@ -51,6 +52,8 @@ export default function BootScreen() {
     const root = rootRef.current;
     if (!root) return;
     let lifted = false;
+    let active = true;
+    let timer: number | undefined;
     const liftAway = () => {
       setDone(true);
     };
@@ -58,7 +61,7 @@ export default function BootScreen() {
       // fonts.ready alone can settle before any subset has been requested, so
       // pull the faces the first screen paints with and wait for those.
       const faces = document.fonts;
-      const entryChunk = pageChunk(window.location.pathname).catch(() => undefined);
+      const entryChunk = brand ? undefined : pageChunk(window.location.pathname).catch(() => undefined);
       /* The probes queue behind the deferred sheet, the entry chunk does not: it is
          independent work, and a cold load of /settings has to paint behind this
          curtain too, otherwise the first thing a visitor sees is an empty shell
@@ -68,7 +71,7 @@ export default function BootScreen() {
         : faceSheet
             .then(() =>
               Promise.all([
-                faces.load('400 1em "Dela Gothic One"', 'PHANTOMCUT'),
+                faces.load('400 1em "Dela Gothic One"', brand ?? 'PHANTOMCUT'),
                 faces.load('400 1em "Zen Kaku Gothic New"', '人物舞台 phantom'),
                 faces.load('700 1em "Zen Kaku Gothic New"', '人物舞台 phantom'),
               ]),
@@ -87,7 +90,7 @@ export default function BootScreen() {
         gsap.set(root, { autoAlpha: 1 });
         gsap.set('.boot-screen__line i', { scaleX: 1 });
         const lift = () => {
-          if (lifted) return;
+          if (!active || lifted) return;
           lifted = true;
           gsap.to(root, {
             autoAlpha: 0,
@@ -96,9 +99,9 @@ export default function BootScreen() {
             onComplete: liftAway,
           });
         };
-        const cap = window.setTimeout(lift, FONT_GATE_MS);
+        timer = window.setTimeout(lift, FONT_GATE_MS);
         gate.then(() => {
-          window.clearTimeout(cap);
+          window.clearTimeout(timer);
           lift();
         });
         return;
@@ -118,7 +121,7 @@ export default function BootScreen() {
       timeline.from('.boot-screen__tick', { scaleY: 0, duration: 0.25, stagger: 0.02 }, 0.32);
 
       const lift = () => {
-        if (lifted) return;
+        if (!active || lifted) return;
         lifted = true;
         timeline.to('.boot-screen__panel', { yPercent: -118, skewY: -1.6, duration: 0.52, ease: 'power4.inOut' }, '>0.02');
         timeline.to('.boot-screen__slash--one', { scaleY: 1, duration: 0.3, ease: 'power4.in' }, '<0.02');
@@ -128,35 +131,35 @@ export default function BootScreen() {
         timeline.to(root, { autoAlpha: 0, duration: 0.12, onComplete: liftAway }, '+=0.1');
       };
 
-      const timer = window.setTimeout(lift, FONT_GATE_MS);
-      gate.then(lift);
+      timer = window.setTimeout(lift, FONT_GATE_MS);
+      gate.then(() => { window.clearTimeout(timer); lift(); });
     }, root);
 
-    return () => context.revert();
-  }, [reduced]);
+    return () => { active = false; window.clearTimeout(timer); context.revert(); };
+  }, [brand, reduced]);
 
   if (done) return null;
 
   return (
-    <div ref={rootRef} className="boot-screen" aria-label="Loading Phantom Cut">
+    <div ref={rootRef} className="boot-screen" aria-label={`Loading ${brand ?? "Phantom Cut"}`}>
       <div className="boot-screen__slash boot-screen__slash--one" />
       <div className="boot-screen__slash boot-screen__slash--two" />
       <div className="boot-screen__stage">
         <div className="boot-screen__panel">
           <div className="boot-screen__eyebrow">
-            <span>MOCKINGBIRD PICTURES</span>
+            <span>{brand ? "PERSONAL EDITION" : "MOCKINGBIRD PICTURES"}</span>
             <span>FRAME 001</span>
           </div>
           <div className="boot-screen__type">
-            <div className="boot-screen__word" aria-label="PHANTOM">
-              {WORD.map((char, index) => (
+            <div className="boot-screen__word" aria-label={brand ?? "PHANTOM"}>
+              {letters.map((char, index) => (
                 <span className="boot-screen__char-mask" key={`${char}-${index}`}>
                   <span className="boot-screen__char">{char}</span>
                 </span>
               ))}
             </div>
             <div className="boot-screen__cut-row">
-              <span className="boot-screen__cut-word">CUT</span>
+              <span className="boot-screen__cut-word">{brand ? "FILES" : "CUT"}</span>
               <span className="boot-screen__mark">
                 <EyeMaskIcon />
               </span>
@@ -166,7 +169,7 @@ export default function BootScreen() {
             <i />
           </div>
           <div className="boot-screen__meta">
-            <span>INITIALIZING CUTTING ROOM</span>
+            <span>{brand ? "OPENING PORTFOLIO" : "INITIALIZING CUTTING ROOM"}</span>
             <span>RENDER / {renderSize}</span>
           </div>
           <div className="boot-screen__ticks" aria-hidden="true">

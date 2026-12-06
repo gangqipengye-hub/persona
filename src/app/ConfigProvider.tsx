@@ -80,8 +80,8 @@ function applyTheme(config: SiteConfig): void {
   if (meta) meta.setAttribute('content', colors.background);
 }
 
-export function ConfigProvider({ children }: { children: ReactNode }) {
-  const [config, setConfig] = useState<SiteConfig>(() => loadStoredConfig());
+export function ConfigProvider({ children, isolatedConfig }: { children: ReactNode; isolatedConfig?: SiteConfig }) {
+  const [config, setConfig] = useState<SiteConfig>(() => isolatedConfig ?? loadStoredConfig());
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const saveTimer = useRef<number | null>(null);
   const latestConfig = useRef(config);
@@ -92,6 +92,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   }, [config]);
 
   useEffect(() => {
+    if (isolatedConfig) return;
     if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => {
       saveStoredConfig(config);
@@ -100,13 +101,14 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     return () => {
       if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
     };
-  }, [config]);
+  }, [config, isolatedConfig]);
 
   useEffect(() => {
+    if (isolatedConfig) return;
     const flush = () => saveStoredConfig(latestConfig.current);
     window.addEventListener('pagehide', flush);
     return () => window.removeEventListener('pagehide', flush);
-  }, []);
+  }, [isolatedConfig]);
 
   const update = useCallback((patch: DeepPartial<SiteConfig>) => {
     setConfig((previous) => mergeDeep(previous, patch));

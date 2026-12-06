@@ -19,6 +19,8 @@ export interface TransitionRun {
   source: TransitionRect;
   duration: number;
   reduced: boolean;
+  brand?: string;
+  art?: Partial<Record<keyof typeof import('../assets').ART | keyof typeof import('../assets').MEDIA, string>>;
 }
 
 export interface TransitionRenderProps {

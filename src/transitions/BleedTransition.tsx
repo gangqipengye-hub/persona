@@ -82,7 +82,7 @@ export default function BleedTransition({ run, phase, onCovered, onDone }: Trans
   return (
     <div ref={rootRef} className="tr tr-bleed" aria-hidden="true">
       <div className="tr-bleed__stage">
-        <img className="tr-bleed__alley" src={ART.alley} alt="" width="1280" height="793" decoding="async" />
+        <img className="tr-bleed__alley" src={run.art?.alley ?? ART.alley} alt="" width="1280" height="793" decoding="async" />
         <span className="tr-bleed__grade" />
         <span className="tr-bleed__dots" />
       </div>
@@ -106,7 +106,7 @@ export default function BleedTransition({ run, phase, onCovered, onDone }: Trans
         <em>{run.direction === 'back' ? 'CLOSE THE VEIL' : 'THE OTHER SIDE BLEEDS'}</em>
       </div>
       <div className="tr-meta tr-bleed__meta">
-        <span>PHANTOM CUT / VEIN {String(run.id % 99).padStart(2, '0')}</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / VEIN {String(run.id % 99).padStart(2, '0')}</span>
         <span>BLEED INTO — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

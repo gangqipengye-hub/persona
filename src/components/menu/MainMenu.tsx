@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import gsap from 'gsap';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useConfig } from '../../app/ConfigProvider';
 import { intentProps } from '../../app/routeChunks';
 import { useTransition } from '../../transitions/transitionContext';
@@ -20,6 +20,7 @@ import { ArrowUpRight } from '../ui/Icons';
 
 interface MainMenuProps {
   introDelay?: number;
+  showSound?: boolean;
 }
 
 const MENU_TUNING = [
@@ -31,7 +32,7 @@ const MENU_TUNING = [
   { shift: -18, tilt: 1.1, scale: 0.84, row: 0.88 },
 ];
 
-export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
+export default function MainMenu({ introDelay = 980, showSound = true }: MainMenuProps) {
   const { config } = useConfig();
   const { go } = useTransition();
   const location = useLocation();
@@ -188,6 +189,7 @@ export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
       if (!item) return;
       audioEngine.play('confirm');
       if (MENU_PATHS[item.id] === location.pathname) {
+        if (reduced) return;
         gsap.fromTo(
           element,
           { x: 0 },
@@ -197,7 +199,7 @@ export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
       }
       go(MENU_PATHS[item.id], { element, type: item.transition });
     },
-    [go, items, location.pathname],
+    [go, items, location.pathname, reduced],
   );
 
   const pressedRef = useRef<number | null>(null);
@@ -278,12 +280,12 @@ export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
           const isCurrent = MENU_PATHS[item.id] === location.pathname;
           const tuning = MENU_TUNING[index % MENU_TUNING.length];
           return (
-            <a
+            <Link
               key={item.id}
               ref={(element) => {
                 itemRefs.current[index] = element;
               }}
-              href={MENU_PATHS[item.id]}
+              to={MENU_PATHS[item.id]}
               className="menu-item"
               data-active={isActive}
               data-current={isCurrent}
@@ -299,6 +301,7 @@ export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
               }
               {...intentProps(MENU_PATHS[item.id], () => select(index), item.transition)}
               onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 activate(index, event.currentTarget);
               }}
@@ -314,7 +317,7 @@ export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
               <span className="menu-item__arrow" aria-hidden="true">
                 <ArrowUpRight />
               </span>
-            </a>
+            </Link>
           );
         })}
         <span className="main-menu__scan" aria-hidden="true" />
@@ -333,7 +336,7 @@ export default function MainMenu({ introDelay = 980 }: MainMenuProps) {
 
       <div className="main-menu__foot">
         <span>M / OPEN INDEX</span>
-        <span>SOUND {config.audio.enabled ? 'ON' : 'OFF'}</span>
+        {showSound && <span>SOUND {config.audio.enabled ? 'ON' : 'OFF'}</span>}
         <span>TAKE 001</span>
       </div>
     </div>

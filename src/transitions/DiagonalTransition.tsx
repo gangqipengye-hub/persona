@@ -202,7 +202,7 @@ export default function DiagonalTransition({ run, phase, onCovered, onDone }: Tr
         <div className="tr-diagonal__band-rot" aria-hidden="true">
           <div className="tr-diagonal__band">
             <span>
-              PHANTOM CUT ✦ 心之怪盗 ✦ TAKE YOUR TIME ✦ SUBJECT FILE 01 ✦ PHANTOM CUT ✦ 心之怪盗 ✦ TAKE YOUR
+              {run.brand ? `${run.brand} ✦ SELECTED WORK ✦ PERSONAL EDITION ✦ FILE 01 ✦ ${run.brand}` : "PHANTOM CUT ✦ 心之怪盗 ✦ TAKE YOUR TIME ✦ SUBJECT FILE 01 ✦ PHANTOM CUT ✦ 心之怪盗 ✦ TAKE YOUR"}
               TIME ✦ SUBJECT FILE 01 ✦
             </span>
           </div>
@@ -210,7 +210,7 @@ export default function DiagonalTransition({ run, phase, onCovered, onDone }: Tr
         <div className="tr-diagonal__corner" aria-hidden="true" />
         <img
           className="tr-diagonal__spark"
-          src={MEDIA.spark}
+          src={run.art?.spark ?? MEDIA.spark}
           alt=""
           width="140"
           height="144"

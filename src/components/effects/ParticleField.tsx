@@ -32,7 +32,7 @@ export default function ParticleField() {
     let motes: Mote[] = [];
     let frame = 0;
     let last = performance.now();
-    let visible = true;
+    let visible = document.visibilityState === "visible";
 
     const makeMote = (randomY = true): Mote => {
       const red = Math.random() > 0.55;
@@ -64,8 +64,9 @@ export default function ParticleField() {
     };
 
     const draw = (time: number) => {
-      frame = requestAnimationFrame(draw);
+      frame = 0;
       if (!visible) return;
+      frame = requestAnimationFrame(draw);
       if (document.documentElement.classList.contains('pc-transitioning')) {
         last = time;
         return;
@@ -93,12 +94,18 @@ export default function ParticleField() {
     const onVisibility = () => {
       visible = document.visibilityState === 'visible';
       last = performance.now();
+      if (!visible) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!frame) {
+        frame = requestAnimationFrame(draw);
+      }
     };
 
     resize();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibility);
-    frame = requestAnimationFrame(draw);
+    if (visible) frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);

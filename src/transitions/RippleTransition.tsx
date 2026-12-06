@@ -96,7 +96,7 @@ export default function RippleTransition({ run, phase, onCovered, onDone }: Tran
       </div>
       <div className="tr-ripple__disc">
         <div className="tr-ripple__portrait">
-          <img src={MEDIA.ripplePortrait} alt="" width="594" height="648" decoding="async" />
+          <img src={run.art?.ripplePortrait ?? MEDIA.ripplePortrait} alt="" width="594" height="648" decoding="async" />
           <span className="tr-ripple__duotone" />
           <span className="tr-ripple__dots" />
           <span className="tr-ripple__orbit" aria-hidden="true" />
@@ -120,7 +120,7 @@ export default function RippleTransition({ run, phase, onCovered, onDone }: Tran
         <em>{run.direction === 'back' ? 'REWIND THE RIPPLE' : 'ONE CLEAN CIRCLE'}</em>
       </div>
       <div className="tr-meta tr-ripple__meta">
-        <span>PHANTOM CUT / {String(run.id % 99).padStart(2, '0')} — 青</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / {String(run.id % 99).padStart(2, '0')} — 青</span>
         <span>ENTER — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

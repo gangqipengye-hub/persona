@@ -100,10 +100,12 @@ export type IntentHandlers = Pick<DOMAttributes<HTMLElement>, 'onPointerEnter' |
 
 export function intentProps(path: string, select?: () => void, type?: TransitionType): IntentHandlers {
   const ask = () => {
-    void pageChunk(path).catch(() => undefined);
-    warmFaces(path);
-    warmTransitionArt(type);
-    warmTransitionCue(type);
+    if (!document.documentElement.hasAttribute('data-portfolio')) {
+      void pageChunk(path).catch(() => undefined);
+      warmFaces(path);
+      warmTransitionArt(type);
+      warmTransitionCue(type);
+    }
     select?.();
   };
   return { onPointerEnter: ask, onFocus: ask, onPointerDown: ask };

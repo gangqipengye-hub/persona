@@ -19,6 +19,7 @@ export interface PortfolioConfig {
   headline: string;
   introduction: string;
   accent?: string;
+  portrait?: { src: string; width?: number; height?: number; hasAlpha?: boolean };
   biography?: readonly string[];
   projects?: readonly PortfolioProject[];
   contact?: readonly PortfolioLink[];

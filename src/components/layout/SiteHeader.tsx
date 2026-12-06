@@ -9,10 +9,11 @@ import { MenuIcon, SoundOff, SoundOn } from '../ui/Icons';
 
 interface SiteHeaderProps {
   indexOpen: boolean;
+  showSound?: boolean;
   onOpenIndex: () => void;
 }
 
-export default function SiteHeader({ indexOpen, onOpenIndex }: SiteHeaderProps) {
+export default function SiteHeader({ indexOpen, onOpenIndex, showSound = true }: SiteHeaderProps) {
   const { config, update } = useConfig();
   const { go } = useTransition();
   const location = useLocation();
@@ -58,7 +59,7 @@ export default function SiteHeader({ indexOpen, onOpenIndex }: SiteHeaderProps) 
       </div>
 
       <div className="site-header__tools">
-        <button
+        {showSound && <button
           type="button"
           className="hud-button hud-button--icon"
           onClick={toggleSound}
@@ -66,7 +67,7 @@ export default function SiteHeader({ indexOpen, onOpenIndex }: SiteHeaderProps) 
           aria-pressed={!config.audio.enabled}
         >
           {config.audio.enabled ? <SoundOn /> : <SoundOff />}
-        </button>
+        </button>}
         <button
           type="button"
           className="hud-button hud-button--index"

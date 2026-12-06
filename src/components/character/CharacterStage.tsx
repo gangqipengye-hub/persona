@@ -15,6 +15,7 @@ const STAGE_LAYERS =
 
 interface CharacterStageProps {
   character: Character;
+  portfolio?: { object: string; spark: string };
   variant?: 'hero' | 'detail';
   introDelay?: number;
   showCard?: boolean;
@@ -25,6 +26,7 @@ interface CharacterStageProps {
 
 export default function CharacterStage({
   character,
+  portfolio,
   variant = 'hero',
   introDelay = 0,
   showCard = false,
@@ -39,7 +41,7 @@ export default function CharacterStage({
   const introDoneRef = useRef(false);
   const previousIdRef = useRef(character.id);
   const speed = Math.max(0.5, config.effects.animationSpeed);
-  const isGuest = character.id === 'char:tomoyo';
+  const isGuest = character.id === 'char:tomoyo' || Boolean(portfolio);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -237,19 +239,19 @@ export default function CharacterStage({
         {character.kanji}
       </span>
       <span className="char-stage__stamp" aria-hidden="true">
-        {isGuest ? 'SPECIAL GUEST' : 'ORIGINAL CAST'}
+        {portfolio ? 'PERSONAL EDITION' : isGuest ? 'SPECIAL GUEST' : 'ORIGINAL CAST'}
       </span>
 
       {isGuest && (
         <>
           <div className="char-stage__cards" aria-hidden="true">
-            <span><i>ITEM</i><strong>TOMOYO SODA</strong></span>
-            <span><i>EFFECT</i><strong>SP RECOVERY</strong></span>
-            <span><i>RARITY</i><strong>SSR ★★★★★</strong></span>
+            <span><i>{portfolio ? "TYPE" : "ITEM"}</i><strong>{portfolio ? "PORTFOLIO" : "TOMOYO SODA"}</strong></span>
+            <span><i>{portfolio ? "FILE" : "EFFECT"}</i><strong>{portfolio ? "SELECTED WORK" : "SP RECOVERY"}</strong></span>
+            <span><i>{portfolio ? "MODE" : "RARITY"}</i><strong>{portfolio ? "PERSONAL" : "SSR ★★★★★"}</strong></span>
           </div>
           <img
             className="char-stage__can"
-            src={MEDIA.tomoyoSoda}
+            src={portfolio?.object ?? MEDIA.tomoyoSoda}
             alt=""
             width="538"
             height="734"
@@ -258,7 +260,7 @@ export default function CharacterStage({
           />
           <img
             className="char-stage__spark"
-            src={MEDIA.spark}
+            src={portfolio?.spark ?? MEDIA.spark}
             alt=""
             width="100"
             height="102"
@@ -296,13 +298,13 @@ export default function CharacterStage({
           </span>
           <span className="char-stage__file-copy">
             <span className="char-stage__file-kicker">
-              SUBJECT FILE / {character.codename}
+              {portfolio ? "PROFILE" : "SUBJECT FILE"} / {character.codename}
             </span>
             <strong>{character.name}</strong>
             <span className="char-stage__file-foot">
               <i>{character.role}</i>
               <span className="char-stage__file-go">
-                OPEN FILE <ArrowUpRight />
+                {portfolio ? "关于我" : "OPEN FILE"} <ArrowUpRight />
               </span>
             </span>
           </span>
@@ -310,7 +312,7 @@ export default function CharacterStage({
       )}
 
       <span className="sr-only">
-        Portrait of {character.name}, {character.role}.
+        {portfolio ? "" : `Portrait of ${character.name}, ${character.role}.`}
       </span>
     </div>
   );

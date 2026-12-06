@@ -114,8 +114,8 @@ export default function CurtainTransition({ run, phase, onCovered, onDone }: Tra
       <div className="tr-curtain__sky" />
       <div className="tr-curtain__spot" />
       <div className="tr-curtain__poster">
-        <img src={MEDIA.curtainPoster} alt="" width="750" height="772" decoding="async" />
-        <span className="tr-curtain__poster-tag">CLANNAD × PHANTOM</span>
+        <img src={run.art?.curtainPoster ?? MEDIA.curtainPoster} alt="" width="750" height="772" decoding="async" />
+        <span className="tr-curtain__poster-tag">{run.brand ?? 'CLANNAD × PHANTOM'}</span>
       </div>
       {DOVES.map((dove, index) => (
         <Dove
@@ -138,7 +138,7 @@ export default function CurtainTransition({ run, phase, onCovered, onDone }: Tra
         <em>{run.direction === 'back' ? 'ONE MORE TAKE' : 'THE NIGHT SHIFT'}</em>
       </div>
       <div className="tr-meta tr-curtain__meta">
-        <span>PHANTOM CUT / ACT {String(run.id % 9).padStart(2, '0')}</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / ACT {String(run.id % 9).padStart(2, '0')}</span>
         <span>RAISE FOR — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

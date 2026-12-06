@@ -83,7 +83,7 @@ export default function WalkTransition({ run, phase, onCovered, onDone }: Transi
   return (
     <div ref={rootRef} className="tr tr-walk" aria-hidden="true">
       <div className="tr-walk__stage">
-        <img className="tr-walk__crowd" src={MEDIA.crowdStill} alt="" width="1280" height="720" decoding="async" />
+        <img className="tr-walk__crowd" src={run.art?.crowdStill ?? MEDIA.crowdStill} alt="" width="1280" height="720" decoding="async" />
         <span className="tr-walk__veil" />
       </div>
       <div className="tr-walk__sun" />
@@ -97,7 +97,7 @@ export default function WalkTransition({ run, phase, onCovered, onDone }: Transi
       </div>
       <img
         className="tr-walk__figure"
-        src={ART.rei}
+        src={run.art?.rei ?? ART.rei}
         alt=""
         width="867"
         height="1458"
@@ -111,7 +111,7 @@ export default function WalkTransition({ run, phase, onCovered, onDone }: Transi
         <em>{run.direction === 'back' ? 'REWIND THE STREET' : 'DON\u2019T LOOK BACK'}</em>
       </div>
       <div className="tr-meta tr-walk__meta">
-        <span>PHANTOM CUT / 行人过场</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / 行人过场</span>
         <span>KEEP WALKING — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

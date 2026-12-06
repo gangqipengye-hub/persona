@@ -86,10 +86,10 @@ export default function CrowdTransition({ run, phase, onCovered, onDone }: Trans
     <div ref={rootRef} className="tr tr-crowd" aria-hidden="true">
       <div className="tr-crowd__stage">
         <picture>
-          <source media="(max-width: 760px)" srcSet={MEDIA.crowdPortrait} />
+          <source media="(max-width: 760px)" srcSet={run.art?.crowdPortrait ?? MEDIA.crowdPortrait} />
           <img
             className="tr-crowd__still"
-            src={MEDIA.crowdStill}
+            src={run.art?.crowdStill ?? MEDIA.crowdStill}
             alt=""
             width="1280"
             height="720"
@@ -119,7 +119,7 @@ export default function CrowdTransition({ run, phase, onCovered, onDone }: Trans
         <em>{run.direction === 'back' ? 'REWIND' : 'PEDESTRIAN CUT'} — ALL CROWD, NO NAMES</em>
       </div>
       <div className="tr-meta tr-crowd__meta">
-        <span>PHANTOM CUT / 行人过场</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / 行人过场</span>
         <span>MOVE TO — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

@@ -119,7 +119,7 @@ export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
 
             <div className="index-panel__bottom">
               <span>SEQUENCE COMPLETE / 2026</span>
-              <a href={`mailto:${config.content.contactEmail}`}>{config.content.contactEmail}</a>
+              {config.content.contactEmail && <a href={`mailto:${config.content.contactEmail}`}>{config.content.contactEmail}</a>}
             </div>
             <span className="index-panel__watermark" aria-hidden="true">
               INDEX

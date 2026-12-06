@@ -218,7 +218,7 @@ export default function ImpactTransition({ run, phase, onCovered, onDone }: Tran
       <div className="tr-impact__veil">
         <img
           className="tr-impact__joker"
-          src={MEDIA.jokerCutin}
+          src={run.art?.jokerCutin ?? MEDIA.jokerCutin}
           alt=""
           width="1920"
           height="1080"
@@ -228,7 +228,7 @@ export default function ImpactTransition({ run, phase, onCovered, onDone }: Tran
         <div className="tr-impact__veil-grid" />
         <div className="tr-impact__veil-slash" />
         <div className="tr-impact__meta">
-          <span>PHANTOM CUT / TAKE {String(run.id % 99).padStart(2, '0')}</span>
+          <span>{run.brand ?? 'PHANTOM CUT'} / TAKE {String(run.id % 99).padStart(2, '0')}</span>
           <span>NOW LOADING — {run.label.toUpperCase()}</span>
         </div>
       </div>

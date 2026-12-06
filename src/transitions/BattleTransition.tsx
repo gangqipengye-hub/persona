@@ -134,7 +134,7 @@ export default function BattleTransition({ run, phase, onCovered, onDone }: Tran
       </div>
       <img
         className="tr-battle__figure"
-        src={MEDIA.battleRei}
+        src={run.art?.battleRei ?? MEDIA.battleRei}
         alt=""
         width="867"
         height="1458"
@@ -150,7 +150,7 @@ export default function BattleTransition({ run, phase, onCovered, onDone }: Tran
         <em>{run.direction === 'back' ? 'RETREAT' : 'AMBUSH!'}</em>
       </div>
       <div className="tr-meta tr-battle__meta">
-        <span>PHANTOM CUT / ROUND {String(run.id % 9).padStart(2, '0')}</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / ROUND {String(run.id % 9).padStart(2, '0')}</span>
         <span>ENGAGE — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

@@ -48,7 +48,7 @@ function AudioBridge() {
   return null;
 }
 
-export default function AppLayout() {
+export default function AppLayout({ portfolio = false }: { portfolio?: boolean } = {}) {
   const { config } = useConfig();
   const { phase } = useTransition();
   const reduced = usePrefersReducedMotion();
@@ -192,7 +192,7 @@ export default function AppLayout() {
       <FilterDefs />
       <ParticleField />
       <CursorFx />
-      <SiteHeader indexOpen={indexOpen} onOpenIndex={openIndex} />
+      <SiteHeader showSound={!portfolio} indexOpen={indexOpen} onOpenIndex={openIndex} />
       <div className="app__progress" aria-hidden="true">
         <span ref={progressRef} />
       </div>
@@ -201,13 +201,13 @@ export default function AppLayout() {
       </main>
       <StatusTicker />
       <MenuOverlay open={indexOpen} onClose={closeIndex} />
-      <BootScreen />
-      <AudioBridge />
+      <BootScreen brand={portfolio ? config.content.siteTitle : undefined} />
+      {!portfolio && <AudioBridge />}
       <div className="app__edge app__edge--left" aria-hidden="true">
-        <span>FRAME 001 — 006</span>
+        <span>{portfolio ? "SELECTED WORK / INDEX" : "FRAME 001 — 006"}</span>
       </div>
       <div className="app__edge app__edge--right" aria-hidden="true">
-        <span>TOKYO / NIGHT CUT / 26:04</span>
+        <span>{portfolio ? "PERSONAL EDITION" : "TOKYO / NIGHT CUT / 26:04"}</span>
       </div>
     </div>
   );

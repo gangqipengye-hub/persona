@@ -53,7 +53,10 @@ function defaultSourceRect(): TransitionRect {
   };
 }
 
-export function TransitionProvider({ children }: { children: ReactNode }) {
+export function TransitionProvider({ children, portfolioArt }: {
+  children: ReactNode;
+  portfolioArt?: TransitionRun['art'];
+}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { config } = useConfig();
@@ -163,12 +166,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
        cold load they arrive with the entry module rather than ahead of it, and the covered beat can
        be reached before they are parsed. Waiting here is what keeps that from painting a bare
        overlay, and the cap is what keeps it from becoming a cover that never lifts. */
-    const musters = Promise.all([pageChunk(active.to).catch(() => undefined), transitionSheet]);
+    const musters = Promise.all([portfolioArt ? undefined : pageChunk(active.to).catch(() => undefined), transitionSheet]);
     const cap = new Promise((resolve) => {
       window.setTimeout(resolve, CHUNK_WAIT_MS);
     });
     void Promise.race([musters, cap]).then(settle);
-  }, [navigate, revealNow]);
+  }, [navigate, revealNow, portfolioArt]);
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
@@ -203,6 +206,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       source: pending?.rect ?? rectFromElement(null) ?? defaultSourceRect(),
       duration: config.theme.transition.duration,
       reduced: reducedMotion,
+      brand: portfolioArt ? config.content.siteTitle : undefined,
+      art: portfolioArt,
     };
     runRef.current = nextRun;
     arrivalTypeRef.current.set(to, type);

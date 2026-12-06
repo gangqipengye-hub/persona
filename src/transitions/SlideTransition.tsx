@@ -94,9 +94,9 @@ export default function SlideTransition({ run, phase, onCovered, onDone }: Trans
     <div ref={rootRef} className="tr tr-slide" aria-hidden="true">
       <div className="tr-slide__stage" />
       <div className="tr-slide__art">
-        <img src={MEDIA.jokerInk} alt="" width="1310" height="668" decoding="async" />
+        <img src={run.art?.jokerInk ?? MEDIA.jokerInk} alt="" width="1310" height="668" decoding="async" />
         <span className="tr-slide__art-dots" />
-        <span className="tr-slide__art-tag">FRAME 01 / PHANTOM</span>
+        <span className="tr-slide__art-tag">FRAME 01 / {run.brand ?? 'PHANTOM'}</span>
       </div>
       <div className="tr-slide__panel tr-slide__panel--b" />
       <div className="tr-slide__panel tr-slide__panel--a">
@@ -120,7 +120,7 @@ export default function SlideTransition({ run, phase, onCovered, onDone }: Trans
         <em>{run.direction === 'back' ? 'SLIDE BACK' : 'SLIDE THE FRAME'}</em>
       </div>
       <div className="tr-meta tr-slide__meta">
-        <span>PHANTOM CUT / PANEL {String(run.id % 9).padStart(2, '0')}</span>
+        <span>{run.brand ?? 'PHANTOM CUT'} / PANEL {String(run.id % 9).padStart(2, '0')}</span>
         <span>SLIDE TO — {run.label.toUpperCase()}</span>
       </div>
       <div className="tr-flash" />

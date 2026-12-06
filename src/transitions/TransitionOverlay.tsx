@@ -49,7 +49,7 @@ function ReducedTransition({ run, phase, onCovered, onDone }: TransitionRenderPr
   return (
     <div ref={rootRef} className="tr tr-soft" aria-hidden="true">
       <div className="tr-soft__veil">
-        <span>PHANTOM CUT</span>
+        <span>{run.brand ?? "PHANTOM CUT"}</span>
         <strong>{run.label.toUpperCase()}</strong>
       </div>
     </div>

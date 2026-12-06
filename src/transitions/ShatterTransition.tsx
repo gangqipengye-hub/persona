@@ -393,14 +393,14 @@ export default function ShatterTransition({ run, phase, onCovered, onDone }: Tra
         <div className="tr-shatter__slash tr-shatter__slash--two" />
         <div className="tr-shatter__guest">
           <img
-            src={MEDIA.tomoyoEye}
+            src={run.art?.tomoyoEye ?? MEDIA.tomoyoEye}
             alt=""
             width="1300"
             height="220"
             aria-hidden="true"
             decoding="async"
           />
-          <span className="tr-shatter__guest-tag">P5 × CLANNAD</span>
+          <span className="tr-shatter__guest-tag"> {run.brand ?? 'P5 × CLANNAD'}</span>
         </div>
         <div className="tr-shatter__meta">
           <span>FRAME BREAK / {run.direction.toUpperCase()}</span>
