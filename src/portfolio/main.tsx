@@ -84,6 +84,7 @@ const isInlineNavigation: InlineNavigation = (from, to) =>
   (from.pathname === '/projects' && isValidDetailPath(to.pathname)) ||
   (to.pathname === '/projects' && isValidDetailPath(from.pathname)) ||
   matchesFeaturedHome(from, to) || matchesFeaturedHome(to, from);
+const ownerName = data.name?.trim() ?? '';
 const biography = (data.biography ?? []).filter(filled);
 const contact = usableLinks(data.contact, true);
 const brand = data.brand.trim() || 'PORTFOLIO';
@@ -102,7 +103,7 @@ const config: SiteConfig = {
   content: {
     ...DEFAULT_CONFIG.content, siteTitle: brand, siteSubtitle: '个人作品集',
     heroKicker: 'PERSONAL EDITION / SELECTED WORK', heroLead: data.introduction,
-    heroNote: '', ticker: `${brand} — ${data.name} — SELECTED WORK — PERSONAL PORTFOLIO —`,
+    heroNote: '', ticker: [brand, ownerName, 'SELECTED WORK', 'PERSONAL PORTFOLIO'].filter(Boolean).join(' — ') + ' —',
     aboutManifesto: '', contactEmail: '', menu,
   },
   audio: { ...DEFAULT_CONFIG.audio, enabled: false, bgm: false },
@@ -119,7 +120,7 @@ function Stage({ about, portrait, onError }: { about: boolean; portrait: string;
     <div className="portfolio-stage" onErrorCapture={onError}>
       <CharacterStage
         character={{
-          id: 'portfolio:owner', name: data.name, codename: brand, kanji: '作品',
+          id: 'portfolio:owner', name: ownerName, codename: brand, kanji: '作品',
           role: '个人档案', quote: '', bio: '', stats: [], source: 'builtin',
           image: portrait, imageWidth: data.portrait?.width || 600,
           imageHeight: data.portrait?.height || 780, hasAlpha: Boolean(data.portrait?.hasAlpha),
@@ -313,9 +314,9 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
       <PageShell connectToCover pageName="home" className="portfolio-home">
         <div className={'portfolio-home__layout' + (featured || portrait ? '' : ' portfolio-home__layout--text')}>
           <section className="portfolio-home__intro" aria-labelledby="home-title">
-            {((featured && portrait) || filled(data.name)) && <div className="portfolio-home__byline" data-enter>
+            {((featured && portrait) || ownerName) && <div className="portfolio-home__byline" data-enter>
               {featured && portrait && <img src={portrait} alt="" width="44" height="44" onError={() => setPortraitFailed(true)} />}
-              {filled(data.name) && <span>{data.name}</span>}
+              {ownerName && <span>{ownerName}</span>}
             </div>}
             <h1 id="home-title" className="portfolio-home__title" data-enter data-page-focus tabIndex={-1}>{data.headline}</h1>
             {filled(data.introduction) && <p className="portfolio-home__lead" data-enter>{data.introduction}</p>}
@@ -425,7 +426,7 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
   const problem = study?.problem?.trim();
   const implementation = study?.implementation?.filter(filled) ?? [];
   const verification = study?.verification?.trim();
-  const evidence = [...actions, ...usableLinks(study?.evidence)];
+  const evidence = [...usableLinks(study?.evidence), ...actions];
   const showCase = Boolean(study && (problem || implementation.length || exhibitFigure || evidence.length));
   const summary = project.brief?.trim() || project.summary.trim();
   const highlights = project.highlights?.filter(filled) ?? [];
@@ -462,20 +463,20 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
           transition={{ duration: reduced ? 0 : 0.26, delay: src && shared ? 0.15 : 0 }}>
           {showCase ? <div className="work-case">
             {problem && <section className="work-case__section">
-              <h3>想解决什么</h3>
+              <h3>我为什么做</h3>
               <p>{problem}</p>
             </section>}
-            {(implementation.length > 0 || exhibitFigure) && <section className="work-case__section">
-              <h3>实际做了什么</h3>
+            {implementation.length > 0 && <section className="work-case__section">
+              <h3>我做了什么</h3>
               {implementation.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
-              {exhibitFigure}
             </section>}
-            {evidence.length > 0 && <section className="work-case__section">
-              <h3>从哪里能验证</h3>
+            {(exhibitFigure || evidence.length > 0) && <section className="work-case__section">
+              <h3>你可以看什么</h3>
               {verification && <p>{verification}</p>}
-              <div className="work-links">{evidence.map((link, i) => (
+              {exhibitFigure}
+              {evidence.length > 0 && <div className="work-links">{evidence.map((link, i) => (
                 <a key={link.href + i} href={link.href}>{link.label} <ArrowUpRight /></a>
-              ))}</div>
+              ))}</div>}
             </section>}
           </div> : <>
             {intro}

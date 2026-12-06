@@ -35,7 +35,7 @@ test('touch card expands into its archive and Back returns to the same scroll an
     await expect(dialog).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-route', 'projects');
     await expect(dialog.getByRole('button', { name: '返回项目列表' })).toBeFocused();
-    await expect(dialog.getByText(/救援中的选择会影响后续线索/)).toBeVisible();
+    await expect(dialog.getByText(/玩家选择如何归档，随后会听到不同的回访对白/)).toBeVisible();
     await expect.poll(async () => await page.evaluate(() => {
       const trace = (window as unknown as { detailTrace: { sizes: number[]; curtain: boolean } }).detailTrace;
       return Math.max(...trace.sizes) - Math.min(...trace.sizes);
@@ -96,7 +96,7 @@ test('archive owns keyboard focus and blocks the site index shortcut until it cl
   await page.keyboard.press('Enter');
   const archive = page.getByRole('dialog', { name: 'MeTube' });
   const close = archive.getByRole('button', { name: '返回项目列表' });
-  const source = archive.getByRole('link', { name: '查看公开源码' });
+  const source = archive.getByRole('link', { name: '查看片段合集源码' });
   const index = page.getByRole('dialog', { name: 'Site index' });
   await expect(close).toBeFocused();
   await page.keyboard.press('m');
@@ -134,8 +134,11 @@ test('desktop editorial spread shows original covers and the real Kotomino exhib
   const image = archive.locator('figure img');
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(800);
-  await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['想解决什么', '实际做了什么', '从哪里能验证']);
-  await expect(archive.locator('figcaption')).toHaveText('网页工作台实拍 · 左边输入矩阵，右边看向量如何变化。');
+  await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['我为什么做', '我做了什么', '你可以看什么']);
+  await expect(archive.getByText(/方格的横边被拉长，竖边向右倾斜/)).toBeVisible();
+  const evidence = archive.getByRole('heading', { name: '你可以看什么' }).locator('..');
+  await expect(evidence.locator('figcaption')).toHaveText('网页工作台截图 · 左边填矩阵，右边看方格和向量如何变化。');
+  await expect(evidence.getByRole('link').first()).toHaveAttribute('href', /11-eigen-diagram[.]png$/);
   await expect(archive.getByRole('link', { name: '查看源码', exact: true }))
     .toHaveAttribute('href', 'https://github.com/gangqipengye-hub/linear-algebra-calculator');
   await expect(archive.getByRole('link', { name: '核对网页工作台原图' })).toHaveAttribute('href', /11-eigen-diagram[.]png$/);

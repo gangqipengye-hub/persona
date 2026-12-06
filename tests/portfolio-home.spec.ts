@@ -5,11 +5,15 @@ test('desktop cover keeps illustration, teaser and archive destination in sync',
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/portfolio.html');
   await expect(page.locator('.boot-screen')).toHaveCount(0);
+  const lead = page.locator('.portfolio-home__lead');
+  await expect(lead).toHaveText(/^我做过三个项目。.*MeTube.*Kotomino.*剑与魔法/);
+  await expect(page.locator('.portfolio-home__byline')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /关于我|联系方式/ })).toHaveCount(0);
   const shelf = page.getByRole('region', { name: '精选作品' });
   const covers = [
-    { label: 'Kotomino', asset: 'kotomino.svg', slug: 'kotomino', teaser: '再看它怎样把方格拉成平行四边形。' },
-    { label: 'MeTube', asset: 'metube.svg', slug: 'metube', teaser: '在一个本地媒体库里找片、收藏和播放。' },
-    { label: '剑与魔法', asset: 'sluice.svg', slug: 'sword-and-magic', teaser: '一张沾泥的字条却说还有第三个人活着。' },
+    { label: 'Kotomino', asset: 'kotomino.svg', slug: 'kotomino', teaser: '输入矩阵、查看计算结果，再拖动滑块看方格如何变形。' },
+    { label: 'MeTube', asset: 'metube.svg', slug: 'metube', teaser: '整理本地视频的重点片段，把来自不同视频的时间段存进同一份合集。' },
+    { label: '剑与魔法', asset: 'sluice.svg', slug: 'sword-and-magic', teaser: '在洪水过后追查失踪者。对照现场和证词，决定如何归档。' },
   ];
 
   for (const [index, work] of covers.entries()) {
@@ -48,7 +52,7 @@ test('pure touch opens the selected archive on a narrow phone', async ({ browser
     await tab.tap();
     const cover = page.getByRole('tabpanel', { name: '剑与魔法' });
     await expect(cover.getByRole('img')).toHaveAttribute('src', /sluice[.]svg$/);
-    await expect(cover.getByText('事故簿只记着两人获救，一张沾泥的字条却说还有第三个人活着。')).toBeVisible();
+    await expect(cover.getByText('在洪水过后追查失踪者。对照现场和证词，决定如何归档。')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     const archive = cover.getByRole('link', { name: /打开项目档案/ });
     expect((await archive.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -271,7 +275,7 @@ test('a 320px first screen presents the introduction and action before the artwo
     await expect(page.getByRole('heading', { name: '精选作品', exact: true })).toBeFocused();
     await opener.tap();
     const dialog = page.getByRole('dialog', { name: 'Kotomino' });
-    await expect(dialog.getByRole('heading', { name: '想解决什么' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: '我为什么做' })).toBeVisible();
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await dialog.getByRole('button', { name: '返回首页' }).tap();
     await expect(opener).toBeFocused();
@@ -300,16 +304,16 @@ test('short landscape shows useful home content and keeps the index and archive 
     await page.getByRole('link', { name: '打开项目档案：Kotomino' }).tap();
     const archive = page.getByRole('dialog', { name: 'Kotomino' });
     await expect(archive.getByRole('heading', { level: 2, name: 'Kotomino' })).toBeInViewport({ ratio: 1 });
-    await expect(archive.getByRole('heading', { name: '想解决什么' })).toBeInViewport();
+    await expect(archive.getByRole('heading', { name: '我为什么做' })).toBeInViewport();
     expect(await archive.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   } finally { await context.close(); }
 });
 
-test('a new template with no portrait, artwork, contact or evidence keeps its text and navigation', async ({ page }) => {
+test('a new template with no name, portrait, artwork, contact or evidence keeps its text and navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/src/portfolio/portfolio.config.ts', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: 'export const portfolio = ' + JSON.stringify({
-      name: '模板署名', brand: 'TEST', headline: '我的作品', introduction: '我制作整理资料的小工具。',
+      brand: 'TEST', headline: '我的作品', introduction: '我制作整理资料的小工具。',
       projects: [{
         title: '资料索引', kind: '工具', summary: '浏览整理好的资料。', slug: 'sample',
         caseStudy: { problem: '需要从多个入口查找同一份资料。', implementation: ['把入口整理到一个索引。'], verification: '空证据区域' },
@@ -317,8 +321,9 @@ test('a new template with no portrait, artwork, contact or evidence keeps its te
       contact: [],
     }) }));
   await page.goto('/portfolio.html');
-  await expect(page.getByText('模板署名', { exact: true })).toBeVisible();
-  await expect(page.locator('.portfolio-home__byline img, .featured-work__frame')).toHaveCount(0);
+  await expect(page.getByText('我制作整理资料的小工具。', { exact: true })).toBeVisible();
+  await expect(page.locator('.portfolio-home__byline, .featured-work__frame')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('undefined');
   await expect(page.getByRole('link', { name: /联系方式/ })).toHaveCount(0);
   const primary = page.getByRole('button', { name: '看精选作品' });
   await primary.click();
@@ -326,7 +331,7 @@ test('a new template with no portrait, artwork, contact or evidence keeps its te
   const opener = page.getByRole('link', { name: '打开项目档案：资料索引' });
   await opener.click();
   const archive = page.getByRole('dialog', { name: '资料索引' });
-  await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['想解决什么', '实际做了什么']);
+  await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['我为什么做', '我做了什么']);
   await expect(archive.locator('figure, .work-cover, .work-links')).toHaveCount(0);
   await expect(archive.getByText('空证据区域')).toHaveCount(0);
   await archive.getByRole('button', { name: '返回首页' }).click();
