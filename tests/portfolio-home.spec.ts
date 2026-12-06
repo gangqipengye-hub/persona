@@ -84,10 +84,10 @@ test('keyboard reaches the cover tabs, wraps selection and opens the matching ar
   await expect(kotomino).toBeFocused();
   await expect(kotomino).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('tabpanel', { name: 'Kotomino' })).toBeFocused();
-  await page.keyboard.press('Tab');
   const opener = page.getByRole('link', { name: '打开项目档案：Kotomino' });
   await expect(opener).toBeFocused();
+  await expect(opener).toHaveCSS('outline-width', '3px');
+  await expect(opener).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
   const archive = page.getByRole('dialog', { name: 'Kotomino' });
   await expect(archive.getByRole('button', { name: '返回首页' })).toBeFocused();
@@ -164,16 +164,18 @@ test('touch cover expands and contracts around the selected home entry across br
     const opener = page.getByRole('link', { name: '打开项目档案：剑与魔法：黑·天际线' });
     await page.evaluate(() => window.scrollTo({ top: 104, behavior: 'instant' }));
     const homeURL = page.url();
+    const sourceSelector = '#featured-panel-sword-and-magic .featured-work__frame';
+    const source = page.locator(sourceSelector);
+    const illustration = source.getByRole('img');
+    await illustration.scrollIntoViewIfNeeded();
     const position = await page.evaluate(() => window.scrollY);
     expect(position).toBeGreaterThan(75);
     await opener.evaluate((node) => { (window as ArchiveProbe).originalOpener = node; });
 
-    const sourceSelector = '#featured-panel-sword-and-magic .featured-work__frame';
     const archiveSelector = '.work-cover--hero';
-    const source = page.locator(sourceSelector);
     const from = (await source.boundingBox())!;
     await traceCover(page, archiveSelector);
-    await opener.tap();
+    await illustration.tap();
 
     const archive = page.getByRole('dialog', { name: '剑与魔法：黑·天际线' });
     const close = archive.getByRole('button', { name: '返回首页' });

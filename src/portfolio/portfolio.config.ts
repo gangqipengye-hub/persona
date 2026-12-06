@@ -60,8 +60,14 @@ export const portfolio: PortfolioConfig = {
       image: { src: 'assets/portfolio/metube.svg', alt: '媒体库、播放器与影片条带的插画' },
       coverNote: '媒体库 · 界面示意',
       teaser: '在一个本地媒体库里找片、收藏和播放。',
-      brief: '不必在文件夹里一个个找。打开本地媒体库，就能从“有哪些片”走到“现在播放哪一部”。',
-      highlights: ['统一浏览本地视频和音乐', '用搜索、收藏和播放列表整理媒体', '公开源码版附有验证记录'],
+      caseStudy: {
+        problem: '影音文件散在多个文件夹里。找片、接着看和回到想收藏的片段，往往要重新定位。',
+        implementation: [
+          '公开版把本地视频和音乐放进同一个应用。视频库支持分类、搜索和播放列表。',
+          '播放器保存播放进度，也能为片段添加时间戳笔记和收藏。',
+        ],
+        verification: '公开源码可以核对各功能的入口。公开验收记录列出了 UI 测试、Java 单元测试及浏览器检查的条件与结果。',
+      },
       summary: '在本地整理和播放视频、音乐，提供媒体库、搜索与收藏。链接打开的是公开源码版。',
       tags: ['Java', 'Spring MVC', 'MyBatis'],
       links: [
@@ -107,8 +113,13 @@ export const portfolio: PortfolioConfig = {
       coverNote: '灰橡镇 · 水闸示意',
       featureLabel: '剑与魔法',
       teaser: '事故簿只记着两人获救，一张沾泥的字条却说还有第三个人活着。',
-      brief: '事故簿只记着两人获救，一张沾泥的字条却说还有第三个人活着。你怎么接近水闸，会改变救援；你如何处置证词，会改变后续故事。',
-      highlights: ['调查洪水后失踪者的下落', '在举盾救援与阀门泄压之间选择路线', '证词是否公开会改变后续剧情'],
+      caseStudy: {
+        problem: '事故簿只记着两人获救，字条却说还有第三个人活着。',
+        implementation: [
+          '把救援和调查写进同一条支线。救援中的选择会影响后续线索，玩家再根据证词追查第三人的下落。',
+        ],
+        verification: '开场剧本和公开仓库可以对照故事分支与事件实现。',
+      },
       summary: '在灾后小镇寻找失踪者，让调查、救援和证词的选择影响后续剧情。',
       tags: ['RPG Maker MV', '分支叙事'],
       links: [

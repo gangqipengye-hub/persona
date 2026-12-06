@@ -35,7 +35,7 @@ test('touch card expands into its archive and Back returns to the same scroll an
     await expect(dialog).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-route', 'projects');
     await expect(dialog.getByRole('button', { name: '返回项目列表' })).toBeFocused();
-    await expect(dialog.getByText('在举盾救援与阀门泄压之间选择路线')).toBeVisible();
+    await expect(dialog.getByText(/救援中的选择会影响后续线索/)).toBeVisible();
     await expect.poll(async () => await page.evaluate(() => {
       const trace = (window as unknown as { detailTrace: { sizes: number[]; curtain: boolean } }).detailTrace;
       return Math.max(...trace.sizes) - Math.min(...trace.sizes);

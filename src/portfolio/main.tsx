@@ -224,25 +224,27 @@ function FeaturedWork({ archiveSlug, heading, opener, reduced }: {
       {featuredProjects.map(({ slug, project }, index) => {
         const active = index === selectedIndex;
         const path = projectPath(slug);
+        const description = project.teaser?.trim() || project.summary.trim();
+        const descriptionId = 'featured-description-' + slug;
         return (
           <div className="featured-work__panel" key={slug} id={'featured-panel-' + slug} hidden={!active}
-            role={count > 1 ? 'tabpanel' : undefined} tabIndex={count > 1 ? 0 : undefined}
+            role={count > 1 ? 'tabpanel' : undefined}
             aria-labelledby={count > 1 ? 'featured-tab-' + slug : undefined}
             data-switching={active && selection.switched ? '' : undefined}
             style={{ '--feature-accent': projectAccent(project) } as CSSProperties}>
-            {active && <>
+            {active && <Link className="featured-work__open" ref={opener} to={path}
+              aria-label={'打开项目档案：' + project.title} aria-describedby={description ? descriptionId : undefined}
+              onClick={(event) => open(event, path)}>
               <div className="featured-work__caption">
                 <div className="featured-work__copy">
                   <p className="featured-work__kind">{project.kind}</p>
                   <h3>{project.title}</h3>
-                  {(project.teaser?.trim() || project.summary.trim()) &&
-                    <p className="featured-work__description">{project.teaser?.trim() || project.summary}</p>}
+                  {description && <p className="featured-work__description" id={descriptionId}>{description}</p>}
                 </div>
-                <Link className="featured-work__open" ref={opener} to={path} aria-label={'打开项目档案：' + project.title}
-                  onClick={(event) => open(event, path)}>打开项目档案 <ArrowUpRight /></Link>
+                <span className="featured-work__cue" aria-hidden="true">打开项目档案 <ArrowUpRight /></span>
               </div>
               <FeaturedArtwork project={project} shared={reduced ? undefined : featuredCover(slug)} />
-            </>}
+            </Link>}
           </div>
         );
       })}
