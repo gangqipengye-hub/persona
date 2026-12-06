@@ -1,0 +1,88 @@
+import { expect, test } from '@playwright/test';
+
+test('touch card expands into its archive and Back returns to the same scroll and focus', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await page.goto('/portfolio.html#/projects');
+    await expect(page.locator('.boot-screen')).toHaveCount(0);
+    const card = page.getByRole('link', { name: '查看项目：剑与魔法：黑·天际线' });
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator('.work-cover')).toBeVisible();
+    await page.waitForFunction(() => !document.getElementById('work-sword-and-magic')?.closest('[data-cover-entry]'));
+    const at = await page.evaluate(() => {
+      const trace: { sizes: number[]; curtain: boolean } = { sizes: [], curtain: false };
+      Object.assign(window, { detailTrace: trace });
+      const start = performance.now();
+      const watch = () => {
+        const node = document.querySelector('.work-cover--hero');
+        if (node) trace.sizes.push(node.getBoundingClientRect().height);
+        if (document.querySelector('.tr-overlay')) trace.curtain = true;
+        if (performance.now() - start < 1750) requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+      window.addEventListener('click', () => {
+        Object.assign(window, { detailClickY: window.scrollY });
+      }, { once: true, capture: true });
+      return window.scrollY;
+    });
+    expect(at).toBeGreaterThan(200);
+    await card.tap();
+    await expect(page).toHaveURL(/#\/projects\/sword-and-magic$/);
+    const dialog = page.getByRole('dialog', { name: '剑与魔法：黑·天际线' });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-route', 'projects');
+    await expect(dialog.getByRole('button', { name: '返回项目列表' })).toBeFocused();
+    await expect(dialog.getByText('在举盾救援与阀门泄压之间选择路线')).toBeVisible();
+    await expect.poll(async () => await page.evaluate(() => {
+      const trace = (window as unknown as { detailTrace: { sizes: number[]; curtain: boolean } }).detailTrace;
+      return Math.max(...trace.sizes) - Math.min(...trace.sizes);
+    })).toBeGreaterThan(12);
+    expect(await page.evaluate(() => (window as unknown as { detailTrace: { curtain: boolean } }).detailTrace.curtain)).toBe(false);
+    await expect(dialog.locator('.work-cover--hero')).toHaveCSS('transform', 'none');
+    await page.evaluate(() => {
+      const reverse: number[] = [];
+      Object.assign(window, { detailReverse: reverse });
+      const start = performance.now();
+      const watch = () => {
+        const cover = document.querySelector('#work-sword-and-magic .work-cover');
+        if (cover) reverse.push(cover.getBoundingClientRect().height);
+        if (performance.now() - start < 1000) requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    });
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/projects$/);
+    await expect(page.locator('.work-detail')).toHaveCount(0);
+    await expect(card).toBeFocused();
+    await expect.poll(async () => await page.evaluate(() => {
+      const sizes = (window as unknown as { detailReverse: number[] }).detailReverse;
+      return Math.max(...sizes) - Math.min(...sizes);
+    })).toBeGreaterThan(12);
+    const positions = await page.evaluate(() => ({ click: (window as unknown as { detailClickY: number }).detailClickY, ret: window.scrollY }));
+    expect(Math.abs(positions.ret - positions.click)).toBeLessThan(25);
+    await expect(page.locator('.tr-overlay')).toHaveCount(0);
+    await page.goForward();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/#\/projects$/);
+    await expect(dialog).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally { await context.close(); }
+});
+
+test('direct link and unknown project keep normal reading and navigation in reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/portfolio.html#/projects/metube');
+  await expect(page.locator('.boot-screen')).toHaveCount(0);
+  const dialog = page.getByRole('dialog', { name: 'MeTube' });
+  await expect(dialog.getByRole('link', { name: '查看公开源码' })).toHaveAttribute('href', /MeTube-Public$/);
+  await expect(dialog.locator('.work-cover--hero')).toHaveCSS('transform', 'none');
+  await dialog.getByRole('button', { name: '返回项目列表' }).click();
+  await expect(page).toHaveURL(/#\/projects$/);
+  await expect(page.locator('.tr-overlay')).toHaveCount(0);
+  await page.goto('/portfolio.html#/projects/unknown');
+  await expect(page.getByRole('link', { name: '查看全部项目' })).toBeVisible();
+});

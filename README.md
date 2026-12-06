@@ -18,5 +18,6 @@ Persona 5 × CLANNAD 同人互动网站，使用 React、TypeScript、Vite 和 G
 
 1. 打开 [`src/portfolio/portfolio.config.ts`](src/portfolio/portfolio.config.ts) 改名字、一句话介绍、简介与主题强调色。要用自己的主视觉，可以放入 `public/assets/`，并设置 `portrait: { src: "assets/me.webp", width: 600, height: 780 }`。
 2. 修改或增删 `projects`；每张卡支持摘要、标签、可选封面和多个 HTTPS 链接。封面放在 `public/assets/`，配置例如 `image: { src: 'assets/work.webp', alt: '作品截图' }`；留空或加载失败会显示字母封面。
+   设置唯一的短标识，例如 `slug: "metube"`，即可分享 `portfolio.html#/projects/metube`；`highlights` 可填详情要点。留空 `slug` 仍会正常显示普通卡片。
 3. 想显示联系方式就填 `contact`，支持 HTTPS 和 `mailto:`；空栏目不出现在页面和导航。不要把不想公开的联系方式、私人仓库或凭据填到配置。
 4. `npm ci`，再用 `npm run dev` 打开终端显示的本地地址并加 `/portfolio.html`；`npm run build` 同时生成两个入口。用支持静态文件的站点部署 `dist/`，访问 `portfolio.html` 即可，项目页也可直达 `portfolio.html#/projects`；本分支不会自动覆盖原演示。

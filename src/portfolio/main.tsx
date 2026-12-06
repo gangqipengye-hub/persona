@@ -1,7 +1,8 @@
-import { StrictMode, useState } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createHashRouter, Navigate, RouterProvider, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import { createHashRouter, Link, Navigate, RouterProvider, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, LayoutGroup, motion, MotionConfig, useIsPresent } from 'framer-motion';
 import { ConfigProvider, useConfig } from '../app/ConfigProvider';
 import { ImageLibraryProvider } from '../app/ImageLibraryProvider';
 import AppLayout from '../components/layout/AppLayout';
@@ -10,6 +11,8 @@ import PageShell from '../components/layout/PageShell';
 import MainMenu from '../components/menu/MainMenu';
 import CharacterStage from '../components/character/CharacterStage';
 import { ArrowUpRight } from '../components/ui/Icons';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { MENU_PATHS } from '../content/menuRoutes';
 import { DEFAULT_CONFIG } from '../themes/defaultTheme';
 import type { MenuItemConfig, SiteConfig, TransitionType } from '../themes/themeTypes';
@@ -46,6 +49,19 @@ function localAsset(src?: string) {
 }
 
 const projects = (data.projects ?? []).filter((item) => filled(item.title));
+const routedProjects = new Map<string, PortfolioProject>();
+const projectSlugs = new Map<PortfolioProject, string>();
+for (const project of projects) {
+  const slug = project.slug;
+  if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !routedProjects.has(slug)) {
+    routedProjects.set(slug, project);
+    projectSlugs.set(project, slug);
+  }
+}
+const projectPath = (slug: string) => `/projects/${slug}`;
+const isValidDetailPath = (path: string) => path.startsWith('/projects/') && routedProjects.has(path.slice('/projects/'.length));
+const isInlineNavigation = (from: string, to: string) => (from === '/projects' && isValidDetailPath(to)) ||
+  (to === '/projects' && isValidDetailPath(from));
 const biography = (data.biography ?? []).filter(filled);
 const contact = usableLinks(data.contact, true);
 const brand = data.brand.trim() || 'PORTFOLIO';
@@ -134,17 +150,38 @@ function Home() {
   );
 }
 
-function ProjectCard({ project, index }: { project: PortfolioProject; index: number }) {
+type CoverProps = { project: PortfolioProject; index: number; shared?: string; hero?: boolean };
+const coverDuration = { duration: 0.48, ease: [0.22, 0.74, 0.24, 1] as const };
+function ProjectCover({ project, index, shared, hero = false }: CoverProps) {
   const [failed, setFailed] = useState(false);
   const local = localAsset(project.image?.src);
+  const accent = /^#[0-9a-f]{6}$/i.test(project.accent ?? '') ? project.accent : undefined;
+  return (
+    <motion.div className={`work-cover${hero ? ' work-cover--hero' : ''}`} layoutId={shared}
+      transition={{ layout: coverDuration }} style={{ '--work-accent': accent } as CSSProperties}>
+      {local && !failed
+        ? <img src={local} alt={project.image?.alt ?? ''} loading={hero ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
+        : <span className="work-cover__mark" aria-hidden="true">{project.mark}</span>}
+      <span className="work-cover__code" aria-hidden="true">FILE / {number(index)}</span>
+    </motion.div>
+  );
+}
+
+function ProjectCard({ project, index, reduced, onOpen }: {
+  project: PortfolioProject; index: number; reduced: boolean;
+  onOpen: (slug: string) => void;
+}) {
+  const slug = projectSlugs.get(project);
+  const cover = <ProjectCover project={project} index={index} shared={!reduced && slug ? `cover-${slug}` : undefined} />;
   return (
     <article className="work" data-enter>
-      <div className="work-cover">
-        {local && !failed
-          ? <img src={local} alt={project.image?.alt ?? ''} loading="lazy" onError={() => setFailed(true)} />
-          : <span className="work-cover__mark" aria-hidden="true">{project.mark}</span>}
-        <span className="work-cover__code" aria-hidden="true">FILE / {number(index)}</span>
-      </div>
+      {slug ? <Link className="work-open" id={`work-${slug}`} to={projectPath(slug)} state={{ fromProjects: true }}
+        aria-label={`查看项目：${project.title}`}
+        onClick={(event) => {
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onOpen(slug);
+        }}>
+        {cover}<span className="work-open__cue" aria-hidden="true">打开档案 <ArrowUpRight /></span>
+      </Link> : cover}
       <div className="work-body">
         <p className="work-kind">{project.kind}</p>
         <h2>{project.title}</h2>
@@ -162,7 +199,99 @@ function ProjectCard({ project, index }: { project: PortfolioProject; index: num
   );
 }
 
-function Details({ view }: { view: 'projects' | 'about' | 'contact' | 'settings' }) {
+function ProjectDetail({ project, index, shared, onClose }: CoverProps & { onClose: () => void }) {
+  const dialogRef = useRef<HTMLElement>(null);
+  const present = useIsPresent();
+  const reduced = usePrefersReducedMotion();
+  useFocusTrap(dialogRef, present, onClose);
+  return createPortal(
+    <motion.div className="work-detail" layoutRoot
+      aria-hidden={!present} inert={!present}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      transition={{ duration: reduced ? 0 : 0.24 }}>
+      <button className="work-detail__scrim" type="button" aria-label="关闭项目详情" tabIndex={-1} onClick={onClose} />
+      <motion.section className="work-detail__panel" ref={dialogRef} role="dialog" aria-modal="true"
+        aria-labelledby="project-detail-title" layoutScroll>
+        <div className="work-detail__index"><span>PROJECT FILE / {number(index)}</span>
+          <button type="button" data-autofocus onClick={onClose}>← <span>返回项目列表</span></button>
+        </div>
+        <ProjectCover project={project} index={index} shared={shared} hero />
+        <motion.div className="work-detail__copy"
+          initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : 0.26, delay: shared ? 0.15 : 0 }}>
+          <p className="work-detail__kind">{project.kind}</p>
+          <h2 id="project-detail-title">{project.title}</h2>
+          <p className="work-detail__summary">{project.summary}</p>
+          {!!project.highlights?.filter(filled).length && <ul className="work-detail__highlights">
+            {project.highlights.filter(filled).map((item, i) => <li key={item + i}><span aria-hidden="true">{number(i + 1)}</span>{item}</li>)}
+          </ul>}
+          <div className="work-links">{usableLinks(project.links).map((link, i) => (
+            <a key={link.href + i} href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>
+          ))}</div>
+        </motion.div>
+      </motion.section>
+    </motion.div>, document.body,
+  );
+}
+
+function Projects() {
+  const { slug } = useParams();
+  const active = slug ? routedProjects.get(slug) : undefined;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const reduced = usePrefersReducedMotion();
+  const seenList = useRef(!slug);
+  const restoreSlug = useRef<string | undefined>(undefined);
+  const priorPosition = useRef<{ slug: string; y: number } | null>(null);
+  const remember = (id: string) => { priorPosition.current = { slug: id, y: window.scrollY }; };
+  const heading = useRef<HTMLDivElement>(null);
+  const ownsHistory = seenList.current && location.state?.fromProjects === true;
+  useLayoutEffect(() => {
+    if (!active) return;
+    document.documentElement.classList.add('pc-project-open');
+    return () => document.documentElement.classList.remove('pc-project-open');
+  }, [active]);
+  useLayoutEffect(() => {
+    const old = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    return () => { history.scrollRestoration = old; };
+  }, []);
+  useLayoutEffect(() => {
+    if (!slug && priorPosition.current) window.scrollTo({ top: priorPosition.current.y, behavior: "instant" });
+  }, [slug]);
+  useEffect(() => {
+    if (active) {
+      restoreSlug.current = ownsHistory && priorPosition.current?.slug === slug ? slug : undefined;
+    } else {
+      seenList.current = true;
+    }
+  }, [active, slug, ownsHistory]);
+  const close = useCallback(() => {
+    if (ownsHistory) navigate(-1);
+    else navigate('/projects', { replace: true });
+  }, [navigate, ownsHistory]);
+  const restoreFocus = () => {
+    if (priorPosition.current && !slug) window.scrollTo({ top: priorPosition.current.y, behavior: "instant" });
+    const card = restoreSlug.current && document.getElementById(`work-${restoreSlug.current}`);
+    if (card) card.focus({ preventScroll: true });
+    else heading.current?.querySelector('h1')?.focus({ preventScroll: true });
+  };
+  return (
+    <LayoutGroup id="project-files">
+      <div inert={Boolean(active)} ref={heading}><Details view="projects">
+        {slug && !active && <p role="status" className="work-missing">没有找到这个项目。<Link to="/projects" replace>查看全部项目</Link></p>}
+        <div className="work-grid">{projects.map((project, i) =>
+          <ProjectCard key={projectSlugs.get(project) ?? project.title + i} project={project} index={i + 1} reduced={reduced} onOpen={remember} />)}</div>
+      </Details></div>
+      <AnimatePresence onExitComplete={restoreFocus}>
+        {active && <ProjectDetail key={slug} project={active} index={projects.indexOf(active) + 1}
+          shared={ownsHistory && !reduced ? `cover-${slug}` : undefined} onClose={close} />}
+      </AnimatePresence>
+    </LayoutGroup>
+  );
+}
+
+function Details({ view, children }: { view: 'projects' | 'about' | 'contact' | 'settings'; children?: React.ReactNode }) {
   const { go } = useTransition();
   const { config, update } = useConfig();
   const meta = {
@@ -175,8 +304,7 @@ function Details({ view }: { view: 'projects' | 'about' | 'contact' | 'settings'
   return (
     <PageShell connectToCover pageName={view} className="portfolio-details">
       <PageMasthead index={number(index + 1)} kicker="PERSONAL EDITION" title={meta[0]} accent={meta[1]} jp={meta[1]} intro={meta[2]} />
-      {view === 'projects' && <div className="work-grid">{projects.map((project, i) =>
-        <ProjectCard key={project.title + i} project={project} index={i + 1} />)}</div>}
+      {children}
       {view === 'about' && <section className="portfolio-note" aria-label="个人简介">
         {biography.map((paragraph, i) => <p data-enter key={i}>{paragraph}</p>)}
       </section>}
@@ -207,7 +335,8 @@ function Layout() {
   const location = useLocation();
   const current = menu.find((m) => MENU_PATHS[m.id] === location.pathname);
   if (current && !current.visible) return <Navigate to="/" replace />;
-  return <AppLayout portfolio />;
+  const project = isValidDetailPath(location.pathname) && routedProjects.get(location.pathname.slice('/projects/'.length));
+  return <AppLayout portfolio isInlineNavigation={isInlineNavigation} projectTitle={project ? project.title : undefined} />;
 }
 
 // Preserve old single-page anchors and allow direct links on static hosts.
@@ -218,11 +347,11 @@ if (/^#(?:home|projects|about|contact)$/.test(location.hash)) {
 const router = createHashRouter([{
   path: '/',
   element: <MotionConfig reducedMotion="user"><ConfigProvider isolatedConfig={config}>
-    <ImageLibraryProvider><TransitionProvider portfolioArt={art}><Layout /></TransitionProvider></ImageLibraryProvider>
+    <ImageLibraryProvider><TransitionProvider portfolioArt={art} isInlineNavigation={isInlineNavigation}><Layout /></TransitionProvider></ImageLibraryProvider>
   </ConfigProvider></MotionConfig>,
   children: [
     { index: true, element: <Home /> },
-    { path: 'projects', element: <Details key="projects" view="projects" /> },
+    { path: 'projects/:slug?', element: <Projects /> },
     { path: 'about', element: <Details key="about" view="about" /> },
     { path: 'characters', element: <Details key="contact" view="contact" /> },
     { path: 'contact', element: <Navigate to="/characters" replace /> },

@@ -65,3 +65,53 @@
   [data-portfolio] .index-list__item:active::before { opacity: 1; transform: none; transition-duration: .08s; }
   [data-portfolio] .index-list__item:active .index-list__go { color: #fff; }
 }
+
+[data-portfolio] .work-cover {
+  background: repeating-linear-gradient(116deg,#221d24 0 2px,#1b171d 2px 7px);
+  overflow: clip;
+}
+[data-portfolio] .work-cover::after {
+  background: linear-gradient(145deg, transparent 33%, var(--work-accent, var(--c-primary)) 34% 64%, transparent 65%);
+  opacity: .88;
+}
+.work-open { display: block; position: relative; touch-action: pan-y; }
+.work-open:focus-visible { outline-offset: -5px; outline: 3px solid white; z-index: 1; }
+.work-open__cue {
+  position: absolute; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 9px; color: #20161d; background: #f8eee3; font-weight: 800; font-size: 12px;
+}
+.work-open__cue svg { width: 14px; height: 14px; }
+.work-open:hover .work-open__cue { background: white; }
+.work-open:active .work-open__cue { color: white; background: #a8172b; }
+.work-missing { margin: 0 0 1.2rem; padding: .9rem 1rem; background: #2c171f; }
+.work-missing a { margin-inline-start: .65rem; text-decoration: underline; }
+.work-detail { position: fixed; z-index: 9200; inset: 0; display: grid; place-items: center; padding: clamp(12px, 4vw, 58px); }
+.work-detail__scrim { position: absolute; inset: 0; background: rgb(10 8 12 / .88); }
+.work-detail__panel {
+  position: relative; width: min(850px, 100%); max-height: 100%; overflow: auto;
+  overscroll-behavior: contain; background: #19151c; color: #fbf1e7;
+  border: 1px solid #a75b67; box-shadow: 10px 12px 0 rgb(0 0 0 / .46);
+  scrollbar-width: thin;
+}
+.work-detail__index {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  position: sticky; z-index: 3; top: 0; padding: 5px clamp(12px, 3vw, 24px);
+  background: #20171e; font-size: 11px; letter-spacing: .16em; border-bottom: 1px solid #735057;
+}
+.work-detail__index button { color: #fff5ed; min-height: 44px; padding: 4px 10px; font-size: .85rem; background: #942537; }
+.work-detail__index button:hover { background: #ad3347; }
+.work-cover--hero { aspect-ratio: 2.75 / 1; }
+.work-cover--hero .work-cover__mark { font-size: clamp(3rem, 13vw, 10rem); }
+.work-detail__copy { padding: clamp(18px, 4vw, 44px); }
+.work-detail__kind { color: #f5a8b2; font-weight: 700; font-size: .9rem; }
+.work-detail__copy h2 { font-size: clamp(1.65rem, 5vw, 3.6rem); line-height: 1.05; margin: .25em 0 .44em; }
+.work-detail__summary { line-height: 1.7; max-width: 42rem; }
+.work-detail__highlights { margin-block: 1.1rem .6rem; list-style: none; padding: 0; }
+.work-detail__highlights li { display: flex; align-items: baseline; gap: .55rem; padding: .45rem 0; border-top: 1px solid #574550; }
+.work-detail__highlights li span { color: #f5a8b2; font-size: .75rem; font-weight: bold; }
+@media (max-width: 580px) {
+  .work-detail { padding: max(9px, env(safe-area-inset-top)) max(9px, env(safe-area-inset-right)) max(9px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left)); }
+  .work-cover--hero { aspect-ratio: 1.7 / 1; }
+}
+/* Keep the document's current viewport position while the fixed archive owns scrolling. */
+html.pc-project-open { overflow: hidden; }

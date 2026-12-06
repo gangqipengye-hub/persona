@@ -8,6 +8,9 @@ export interface PortfolioProject {
   kind: string;
   summary: string;
   mark: string;
+  slug?: string;
+  highlights?: readonly string[];
+  accent?: string;
   tags?: readonly string[];
   image?: { src: string; alt: string };
   links?: readonly PortfolioLink[];
@@ -38,19 +41,22 @@ export const portfolio: PortfolioConfig = {
   ],
   projects: [
     {
-      title: 'MeTube', kind: '本地流媒体平台', mark: 'MT',
+      title: 'MeTube', kind: '本地流媒体平台', mark: 'MT', slug: 'metube', accent: '#f24556',
+      highlights: ['统一浏览本地视频和音乐', '用搜索、收藏和播放列表整理媒体', '公开源码版附有验证记录'],
       summary: '在本地整理和播放视频、音乐，提供媒体库、搜索与收藏。链接打开的是公开源码版。',
       tags: ['Java', 'Spring MVC', 'MyBatis'],
       links: [{ label: '查看公开源码', href: 'https://github.com/gangqipengye-hub/MeTube-Public' }],
     },
     {
-      title: 'Kotomino', kind: '安卓线性代数计算器', mark: 'K',
+      title: 'Kotomino', kind: '安卓线性代数计算器', mark: 'K', slug: 'kotomino', accent: '#ba8bff',
+      highlights: ['输入矩阵，计算行列式、秩和逆矩阵', '通过图解观察线性变换', 'Android 版支持截图识别输入'],
       summary: '支持矩阵计算与可视化，把行列式、秩和线性变换放进同一个工作台。',
       tags: ['Android', 'React', '线性代数'],
       links: [{ label: '查看源码', href: 'https://github.com/gangqipengye-hub/linear-algebra-calculator' }],
     },
     {
-      title: '剑与魔法：黑·天际线', kind: '幻想调查 RPG', mark: 'S/M',
+      title: '剑与魔法：黑·天际线', kind: '幻想调查 RPG', mark: 'S/M', slug: 'sword-and-magic', accent: '#f0b35f',
+      highlights: ['调查洪水后失踪者的下落', '在举盾救援与阀门泄压之间选择路线', '证词是否公开会改变后续剧情'],
       summary: '在灾后小镇寻找失踪者，让调查、救援和证词的选择影响后续剧情。',
       tags: ['RPG Maker MV', '分支叙事'],
       links: [{ label: '查看源码', href: 'https://github.com/gangqipengye-hub/SwordAndMagic' }],

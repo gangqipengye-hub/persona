@@ -53,15 +53,15 @@ function defaultSourceRect(): TransitionRect {
   };
 }
 
-export function TransitionProvider({ children, portfolioArt }: {
+export function TransitionProvider({ children, portfolioArt, isInlineNavigation }: {
   children: ReactNode;
   portfolioArt?: TransitionRun['art'];
+  isInlineNavigation?: (from: string, to: string) => boolean;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { config } = useConfig();
   const reducedMotion = usePrefersReducedMotion();
-  const blocker = useBlocker(true);
   const [run, setRun] = useState<TransitionRun | null>(null);
   const [phase, setPhase] = useState<TransitionPhase>('idle');
   const [revealToken, setRevealToken] = useState(0);
@@ -69,6 +69,12 @@ export function TransitionProvider({ children, portfolioArt }: {
   const [lastDirection, setLastDirection] = useState<'forward' | 'back'>('forward');
 
   const phaseRef = useRef<TransitionPhase>('idle');
+  const shouldBlock = useCallback(
+    ({ currentLocation, nextLocation }: { currentLocation: { pathname: string }; nextLocation: { pathname: string } }) =>
+      phaseRef.current !== 'idle' || !isInlineNavigation?.(currentLocation.pathname, nextLocation.pathname),
+    [isInlineNavigation],
+  );
+  const blocker = useBlocker(shouldBlock);
   const runRef = useRef<TransitionRun | null>(null);
   const intentRef = useRef<PendingIntent | null>(null);
   /* The cover each path was entered with. A POP navigation has no intent, so without this the

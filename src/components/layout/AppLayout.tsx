@@ -49,7 +49,11 @@ function AudioBridge() {
   return null;
 }
 
-export default function AppLayout({ portfolio = false }: { portfolio?: boolean } = {}) {
+export default function AppLayout({ portfolio = false, isInlineNavigation, projectTitle }: {
+  portfolio?: boolean;
+  projectTitle?: string;
+  isInlineNavigation?: (from: string, to: string) => boolean;
+} = {}) {
   const { config } = useConfig();
   const { phase } = useTransition();
   const reduced = usePrefersReducedMotion();
@@ -58,20 +62,26 @@ export default function AppLayout({ portfolio = false }: { portfolio?: boolean }
   const revealBoot = useCallback(() => setBootReady(true), []);
   const [indexOpen, setIndexOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
-  const currentKey = menuKeyFromPath(location.pathname);
+  const path = location.pathname;
+  const isProjectDetail = portfolio && path.startsWith('/projects/');
+  const previousPath = useRef(path);
+  const currentKey = isProjectDetail ? 'projects' : menuKeyFromPath(path);
   const current = config.content.menu.find((item) => item.id === currentKey);
 
   useEffect(() => {
-    document.title = current
+    document.title = projectTitle ? `${projectTitle} — ${config.content.siteTitle}` : current
       ? `${current.label} — ${config.content.siteTitle}`
       : `${config.content.siteTitle} — ${config.content.siteSubtitle}`;
     document.documentElement.dataset.route = currentKey ?? 'unknown';
-  }, [current, currentKey, config.content.siteTitle, config.content.siteSubtitle]);
+  }, [current, currentKey, config.content.siteTitle, config.content.siteSubtitle, projectTitle]);
 
   useEffect(() => {
+    const from = previousPath.current;
+    previousPath.current = path;
+    if (isInlineNavigation?.(from, path)) return;
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (progressRef.current) progressRef.current.style.transform = 'scaleX(0)';
-  }, [location.pathname]);
+  }, [path, isInlineNavigation]);
 
   useEffect(() => {
     if (!indexOpen) return;
@@ -195,7 +205,7 @@ export default function AppLayout({ portfolio = false }: { portfolio?: boolean }
       <FilterDefs />
       <ParticleField />
       <CursorFx />
-      <SiteHeader showSound={!portfolio} indexOpen={indexOpen} onOpenIndex={openIndex} />
+      <SiteHeader portfolio={portfolio} showSound={!portfolio} indexOpen={indexOpen} onOpenIndex={openIndex} />
       <div className="app__progress" aria-hidden="true">
         <span ref={progressRef} />
       </div>

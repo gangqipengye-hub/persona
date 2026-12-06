@@ -10,15 +10,16 @@ import { MenuIcon, SoundOff, SoundOn } from '../ui/Icons';
 interface SiteHeaderProps {
   indexOpen: boolean;
   showSound?: boolean;
+  portfolio?: boolean;
   onOpenIndex: () => void;
 }
 
-export default function SiteHeader({ indexOpen, onOpenIndex, showSound = true }: SiteHeaderProps) {
+export default function SiteHeader({ indexOpen, onOpenIndex, showSound = true, portfolio = false }: SiteHeaderProps) {
   const { config, update } = useConfig();
   const { go } = useTransition();
   const location = useLocation();
   const clock = useLocalClock();
-  const currentKey = menuKeyFromPath(location.pathname);
+  const currentKey = portfolio && location.pathname.startsWith('/projects/') ? 'projects' : menuKeyFromPath(location.pathname);
   const current = config.content.menu.find((item) => item.id === currentKey);
   const visibleCount = config.content.menu.filter((item) => item.visible).length;
   const currentIndex = current
