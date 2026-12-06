@@ -150,19 +150,22 @@ function Home() {
   );
 }
 
+const projectAccent = (project: PortfolioProject) =>
+  /^#[0-9a-f]{6}$/i.test(project.accent ?? '') ? project.accent : undefined;
+
 type CoverProps = { project: PortfolioProject; index: number; shared?: string; hero?: boolean };
 const coverDuration = { duration: 0.48, ease: [0.22, 0.74, 0.24, 1] as const };
 function ProjectCover({ project, index, shared, hero = false }: CoverProps) {
   const [failed, setFailed] = useState(false);
   const local = localAsset(project.image?.src);
-  const accent = /^#[0-9a-f]{6}$/i.test(project.accent ?? '') ? project.accent : undefined;
+  const hasArt = Boolean(local && !failed);
   return (
-    <motion.div className={`work-cover${hero ? ' work-cover--hero' : ''}`} layoutId={shared}
-      transition={{ layout: coverDuration }} style={{ '--work-accent': accent } as CSSProperties}>
-      {local && !failed
-        ? <img src={local} alt={project.image?.alt ?? ''} loading={hero ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
+    <motion.div className={`work-cover${hero ? ' work-cover--hero' : ''}${hasArt ? ' work-cover--art' : ''}`} layoutId={shared}
+      transition={{ layout: coverDuration }}>
+      {hasArt
+        ? <img className="work-cover__image" src={local} alt={project.image?.alt ?? ''} loading={hero || index === 1 ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
         : <span className="work-cover__mark" aria-hidden="true">{project.mark}</span>}
-      <span className="work-cover__code" aria-hidden="true">FILE / {number(index)}</span>
+      <span className="work-cover__code"><span aria-hidden="true">{number(index)} /</span> {(hasArt && project.coverNote) || '项目档案'}</span>
     </motion.div>
   );
 }
@@ -174,7 +177,7 @@ function ProjectCard({ project, index, reduced, onOpen }: {
   const slug = projectSlugs.get(project);
   const cover = <ProjectCover project={project} index={index} shared={!reduced && slug ? `cover-${slug}` : undefined} />;
   return (
-    <article className="work" data-enter>
+    <article className="work" data-enter style={{ '--work-accent': projectAccent(project) } as CSSProperties}>
       {slug ? <Link className="work-open" id={`work-${slug}`} to={projectPath(slug)} state={{ fromProjects: true }}
         aria-label={`查看项目：${project.title}`}
         onClick={(event) => {
@@ -183,7 +186,7 @@ function ProjectCard({ project, index, reduced, onOpen }: {
         {cover}<span className="work-open__cue" aria-hidden="true">打开档案 <ArrowUpRight /></span>
       </Link> : cover}
       <div className="work-body">
-        <p className="work-kind">{project.kind}</p>
+        <p className="work-kind"><span aria-hidden="true">{number(index)} / </span>{project.kind}</p>
         <h2>{project.title}</h2>
         <p>{project.summary}</p>
         {!!project.tags?.filter(filled).length && <ul className="work-tags" aria-label="项目技术">
@@ -191,7 +194,7 @@ function ProjectCard({ project, index, reduced, onOpen }: {
         </ul>}
         <div className="work-links">{usableLinks(project.links).map((link, i) => (
           <a key={link.href + i} href={link.href} aria-label={project.title + '：' + link.label}>
-            {link.label} <span aria-hidden="true">↗</span>
+            {link.label} <ArrowUpRight />
           </a>
         ))}</div>
       </div>
@@ -204,30 +207,48 @@ function ProjectDetail({ project, index, shared, onClose }: CoverProps & { onClo
   const present = useIsPresent();
   const reduced = usePrefersReducedMotion();
   useFocusTrap(dialogRef, present, onClose);
+  const [exhibitFailed, setExhibitFailed] = useState(false);
+  const exhibit = project.exhibit;
+  const exhibitSrc = localAsset(exhibit?.src);
+  const actions = usableLinks(project.links);
   return createPortal(
-    <motion.div className="work-detail" layoutRoot
+    <motion.div className="work-detail" layoutRoot style={{ '--work-accent': projectAccent(project) } as CSSProperties}
       aria-hidden={!present} inert={!present}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0 : 0.24 }}>
       <button className="work-detail__scrim" type="button" aria-label="关闭项目详情" tabIndex={-1} onClick={onClose} />
       <motion.section className="work-detail__panel" ref={dialogRef} role="dialog" aria-modal="true"
         aria-labelledby="project-detail-title" layoutScroll>
-        <div className="work-detail__index"><span>PROJECT FILE / {number(index)}</span>
+        <div className="work-detail__index"><span>作品档案 <b>{number(index)}</b></span>
           <button type="button" data-autofocus onClick={onClose}>← <span>返回项目列表</span></button>
         </div>
         <ProjectCover project={project} index={index} shared={shared} hero />
         <motion.div className="work-detail__copy"
           initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0 : 0.26, delay: shared ? 0.15 : 0 }}>
-          <p className="work-detail__kind">{project.kind}</p>
-          <h2 id="project-detail-title">{project.title}</h2>
-          <p className="work-detail__summary">{project.summary}</p>
-          {!!project.highlights?.filter(filled).length && <ul className="work-detail__highlights">
-            {project.highlights.filter(filled).map((item, i) => <li key={item + i}><span aria-hidden="true">{number(i + 1)}</span>{item}</li>)}
-          </ul>}
-          <div className="work-links">{usableLinks(project.links).map((link, i) => (
-            <a key={link.href + i} href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>
-          ))}</div>
+          <header className="work-detail__intro">
+            <div>
+              <p className="work-detail__kind">{project.kind}</p>
+              <h2 id="project-detail-title">{project.title}</h2>
+              <p className="work-detail__summary">{project.brief || project.summary}</p>
+            </div>
+            {!!actions.length && <div className="work-detail__actions">
+              <span aria-hidden="true">项目链接</span>
+              <div className="work-links">{actions.map((link, i) => (
+                <a key={link.href + i} href={link.href}>{link.label} <ArrowUpRight /></a>
+              ))}</div>
+            </div>}
+          </header>
+          {!!project.highlights?.filter(filled).length && <section className="work-detail__features" aria-label="项目亮点">
+            <h3>项目亮点</h3>
+            <ol className="work-detail__highlights">
+              {project.highlights.filter(filled).map((item, i) => <li key={item + i}><span aria-hidden="true">{number(i + 1)}</span>{item}</li>)}
+            </ol>
+          </section>}
+          {exhibit && exhibitSrc && !exhibitFailed && <figure className="work-detail__exhibit">
+            <img src={exhibitSrc} alt={exhibit.alt} width="1200" height="794" loading="lazy" onError={() => setExhibitFailed(true)} />
+            <figcaption>{exhibit.caption}</figcaption>
+          </figure>}
         </motion.div>
       </motion.section>
     </motion.div>, document.body,
@@ -280,7 +301,10 @@ function Projects() {
     <LayoutGroup id="project-files">
       <div inert={Boolean(active)} ref={heading}><Details view="projects">
         {slug && !active && <p role="status" className="work-missing">没有找到这个项目。<Link to="/projects" replace>查看全部项目</Link></p>}
-        <div className="work-grid">{projects.map((project, i) =>
+        <div className="work-edition" data-enter>
+          <span>项目档案</span><span>{number(projects.length)} 件作品</span>
+        </div>
+        <div className={`work-grid${projects.length >= 3 ? ' work-grid--featured' : ''}`}>{projects.map((project, i) =>
           <ProjectCard key={projectSlugs.get(project) ?? project.title + i} project={project} index={i + 1} reduced={reduced} onOpen={remember} />)}</div>
       </Details></div>
       <AnimatePresence onExitComplete={restoreFocus}>

@@ -21,3 +21,5 @@ Persona 5 × CLANNAD 同人互动网站，使用 React、TypeScript、Vite 和 G
    设置唯一的短标识，例如 `slug: "metube"`，即可分享 `portfolio.html#/projects/metube`；`highlights` 可填详情要点。留空 `slug` 仍会正常显示普通卡片。
 3. 想显示联系方式就填 `contact`，支持 HTTPS 和 `mailto:`；空栏目不出现在页面和导航。不要把不想公开的联系方式、私人仓库或凭据填到配置。
 4. `npm ci`，再用 `npm run dev` 打开终端显示的本地地址并加 `/portfolio.html`；`npm run build` 同时生成两个入口。用支持静态文件的站点部署 `dist/`，访问 `portfolio.html` 即可，项目页也可直达 `portfolio.html#/projects`；本分支不会自动覆盖原演示。
+
+项目档案可选 `image`（封面）、`coverNote`（例如“界面示意”）、`brief`（项目理念）及 `exhibit`（截图、替代文字、图注）。不配图片时仍有字标封面。示例的三张封面为原创示意图，不是实机截图；Kotomino 内页另使用其[公开网页工作台截图](https://github.com/gangqipengye-hub/linear-algebra-calculator/blob/911167f32c0eb23724df776069b69d1271be3fc0/docs/copyright/screenshots/11-eigen-diagram.png)，缩小并转换为 WebP。

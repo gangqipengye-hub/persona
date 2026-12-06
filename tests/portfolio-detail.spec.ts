@@ -86,3 +86,68 @@ test('direct link and unknown project keep normal reading and navigation in redu
   await page.goto('/portfolio.html#/projects/unknown');
   await expect(page.getByRole('link', { name: '查看全部项目' })).toBeVisible();
 });
+
+test('archive owns keyboard focus and blocks the site index shortcut until it closes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/portfolio.html#/projects');
+  await expect(page.locator('.boot-screen')).toHaveCount(0);
+  const card = page.getByRole('link', { name: '查看项目：MeTube' });
+  await card.focus();
+  await page.keyboard.press('Enter');
+  const archive = page.getByRole('dialog', { name: 'MeTube' });
+  const close = archive.getByRole('button', { name: '返回项目列表' });
+  const source = archive.getByRole('link', { name: '查看公开源码' });
+  const index = page.getByRole('dialog', { name: 'Site index' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('m');
+  await page.locator('.skip-link').focus();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(source).toBeFocused();
+  await expect(page.locator('.index-panel')).toHaveCount(0);
+  await page.keyboard.press('Shift+Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/projects$/);
+  await expect(card).toBeFocused();
+  await page.keyboard.press('m');
+  await expect(index).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(index).toHaveCount(0);
+});
+
+test('desktop editorial spread shows original covers and the real Kotomino exhibit', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.goto('/portfolio.html#/projects');
+  await expect(page.locator('.boot-screen')).toHaveCount(0);
+  const cards = page.locator('.work-grid .work');
+  await expect(cards).toHaveCount(3);
+  const [lead, second, third] = await Promise.all([0, 1, 2].map(i => cards.nth(i).boundingBox()));
+  expect(lead!.width).toBeGreaterThan(second!.width);
+  expect(lead!.height).toBeGreaterThan(second!.height + 100);
+  expect(third!.y).toBeGreaterThan(second!.y);
+  const images = cards.locator('.work-cover__image');
+  await expect(images).toHaveCount(3);
+  await expect.poll(() => images.evaluateAll(items => items.every(item => (item as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await page.getByRole('link', { name: '查看项目：Kotomino' }).click();
+  const archive = page.getByRole('dialog', { name: 'Kotomino' });
+  const image = archive.locator('figure img');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(800);
+  await expect(archive.getByText('网页工作台实拍', { exact: false })).toBeVisible();
+});
+
+test('320px mobile project index remains readable when a configured cover fails', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.route('**/assets/portfolio/metube.svg', route => route.abort());
+  await page.goto('/portfolio.html#/projects');
+  await expect(page.locator('.boot-screen')).toHaveCount(0);
+  const card = page.getByRole('link', { name: '查看项目：MeTube' });
+  await expect(card.locator('.work-cover__mark')).toHaveText('MT');
+  await expect(card.getByText('媒体库 · 界面示意')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await card.click();
+  await expect(page.getByRole('dialog', { name: 'MeTube' })).toBeVisible();
+  await expect(page.locator(".work-cover--hero")).toHaveCSS("transform", "none");
+  expect(await page.locator('.work-detail__panel').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});

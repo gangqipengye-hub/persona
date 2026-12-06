@@ -64,6 +64,9 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
   const progressRef = useRef<HTMLSpanElement>(null);
   const path = location.pathname;
   const isProjectDetail = portfolio && path.startsWith('/projects/');
+  // Valid archives render in a body portal, outside the inert site shell.
+  const archiveOpen = isProjectDetail && projectTitle !== undefined;
+  const showIndex = indexOpen && !archiveOpen;
   const previousPath = useRef(path);
   const currentKey = isProjectDetail ? 'projects' : menuKeyFromPath(path);
   const current = config.content.menu.find((item) => item.id === currentKey);
@@ -123,6 +126,7 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
   }, [phase, reduced]);
 
   useEffect(() => {
+    if (archiveOpen) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const typing =
@@ -138,7 +142,7 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [archiveOpen]);
 
   useEffect(() => {
     if (reduced || !config.theme.effects.parallax) {
@@ -193,7 +197,7 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
   const closeIndex = useCallback(() => setIndexOpen(false), []);
 
   return (
-    <div className={`app${currentKey ? ` app--${currentKey}` : ''}`}>
+    <div className={`app${currentKey ? ` app--${currentKey}` : ''}`} inert={archiveOpen}>
       <a className="skip-link" href="#main-content" onClick={(event) => {
         event.preventDefault();
         document.getElementById('main-content')?.focus();
@@ -205,7 +209,7 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
       <FilterDefs />
       <ParticleField />
       <CursorFx />
-      <SiteHeader portfolio={portfolio} showSound={!portfolio} indexOpen={indexOpen} onOpenIndex={openIndex} />
+      <SiteHeader portfolio={portfolio} showSound={!portfolio} indexOpen={showIndex} onOpenIndex={openIndex} />
       <div className="app__progress" aria-hidden="true">
         <span ref={progressRef} />
       </div>
@@ -213,7 +217,7 @@ export default function AppLayout({ portfolio = false, isInlineNavigation, proje
         <BootRevealReady.Provider value={portfolio ? bootReady : null}><Outlet /></BootRevealReady.Provider>
       </main>
       <StatusTicker />
-      <MenuOverlay portfolio={portfolio} open={indexOpen} onClose={closeIndex} />
+      <MenuOverlay portfolio={portfolio} open={showIndex} onClose={closeIndex} />
       <BootScreen brand={portfolio ? config.content.siteTitle : undefined} onLifted={portfolio ? revealBoot : undefined} />
       {!portfolio && <AudioBridge />}
       <div className="app__edge app__edge--left" aria-hidden="true">

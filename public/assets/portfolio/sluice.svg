@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" fill="none">
+<defs>
+ <linearGradient id="paper" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#362519"/><stop offset="1" stop-color="#19181b"/></linearGradient>
+ <pattern id="cross" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 9v6M9 12h6" stroke="#d7ad78" stroke-opacity=".31"/></pattern>
+</defs>
+<path fill="url(#paper)" d="M0 0h820v420H0z"/><path fill="url(#cross)" d="M0 0h820v420H0z"/>
+<g stroke="#99785c" stroke-opacity=".6" stroke-width="2"><path d="M20 40h124l70 51 110 13 50-50h122l48-28H800M20 72h115l63 51 136 13 51-49h123l45-30h247M20 104h93l54 46 188 17 49-45h115l40-33h241M20 361h112l74-56 102-8 72 41 130 13 63-40h227M20 394h141l62-61 86-5 58 38 167 14 55-35h211"/></g>
+<path d="M0 215c104-37 185-70 260-38s98 87 203 49 187-43 357-7v86c-194-44-249-39-336-9-146 49-177-7-255-45s-138 10-229 53z" fill="#426368" opacity=".58"/>
+<path d="M0 244c104-37 185-70 260-38s98 87 203 49 187-43 357-7m-820 27c104-37 185-70 260-38s98 87 203 49 187-43 357-7" stroke="#9fb1a0" stroke-opacity=".55" stroke-width="2"/>
+<g transform="translate(361 138)" stroke="#ffe1a0" stroke-width="3">
+ <path d="M0 136V39l49-37 49 37v97z" fill="#3c2d22"/><path d="M17 136V47l32-20 32 20v89m-64-76h64m-64 17h64m-64 17h64m-64 17h64m-64 17h64"/><path d="M-10 142h118m-118 9h118" stroke-width="1"/>
+</g>
+<path d="M187 138h74l40 29h55m134 116 39 30h95" stroke="#ffd995" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="187" cy="138" r="6" fill="#ffd995"/><circle cx="624" cy="313" r="6" fill="#ffd995"/>
+<g fill="#ffe1b3" font-family="monospace" font-size="16" letter-spacing="2"><text x="108" y="119">WEST VALVE</text><text x="549" y="346">EAST WALKWAY</text><text x="378" y="117">SLUICE</text></g>
+<path d="M665 76l-13 26 13-5 13 5zm0 15v35m-18-14h36" stroke="#ffe1a0" stroke-width="2"/>
+</svg>

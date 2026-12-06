@@ -13,6 +13,9 @@ export interface PortfolioProject {
   accent?: string;
   tags?: readonly string[];
   image?: { src: string; alt: string };
+  coverNote?: string;
+  brief?: string;
+  exhibit?: { src: string; alt: string; caption: string };
   links?: readonly PortfolioLink[];
 }
 
@@ -41,25 +44,42 @@ export const portfolio: PortfolioConfig = {
   ],
   projects: [
     {
-      title: 'MeTube', kind: '本地流媒体平台', mark: 'MT', slug: 'metube', accent: '#f24556',
+      title: 'MeTube', kind: '本地流媒体平台', mark: 'MT', slug: 'metube', accent: '#9ce9cd',
+      image: { src: 'assets/portfolio/metube.svg', alt: '媒体库、播放器与影片条带的插画' },
+      coverNote: '媒体库 · 界面示意',
+      brief: '不必在文件夹里一个个找。打开本地媒体库，就能从“有哪些片”走到“现在播放哪一部”。',
       highlights: ['统一浏览本地视频和音乐', '用搜索、收藏和播放列表整理媒体', '公开源码版附有验证记录'],
       summary: '在本地整理和播放视频、音乐，提供媒体库、搜索与收藏。链接打开的是公开源码版。',
       tags: ['Java', 'Spring MVC', 'MyBatis'],
       links: [{ label: '查看公开源码', href: 'https://github.com/gangqipengye-hub/MeTube-Public' }],
     },
     {
-      title: 'Kotomino', kind: '安卓线性代数计算器', mark: 'K', slug: 'kotomino', accent: '#ba8bff',
+      title: 'Kotomino', kind: '安卓线性代数计算器', mark: 'K', slug: 'kotomino', accent: '#ceb3ff',
+      image: { src: 'assets/portfolio/kotomino.svg', alt: '矩阵把方形区域变换为平行四边形的示意图' },
+      coverNote: '矩阵变换 · 图解示意',
+      brief: '不只显示矩阵算出来的数，还能把变换画出来：看一组向量怎样旋转、拉伸，以及哪些方向保持不变。',
+      exhibit: {
+        src: 'assets/portfolio/kotomino-workbench.webp',
+        alt: 'Kotomino 网页工作台：左边输入二阶矩阵，右边显示特征向量与线性变换图解。',
+        caption: '网页工作台实拍 · 输入二阶矩阵，查看特征向量与变换图解',
+      },
       highlights: ['输入矩阵，计算行列式、秩和逆矩阵', '通过图解观察线性变换', 'Android 版支持截图识别输入'],
       summary: '支持矩阵计算与可视化，把行列式、秩和线性变换放进同一个工作台。',
       tags: ['Android', 'React', '线性代数'],
       links: [{ label: '查看源码', href: 'https://github.com/gangqipengye-hub/linear-algebra-calculator' }],
     },
     {
-      title: '剑与魔法：黑·天际线', kind: '幻想调查 RPG', mark: 'S/M', slug: 'sword-and-magic', accent: '#f0b35f',
+      title: '剑与魔法：黑·天际线', kind: '幻想调查 RPG', mark: 'S/M', slug: 'sword-and-magic', accent: '#ffd194',
+      image: { src: 'assets/portfolio/sluice.svg', alt: '绘有水闸、西阀与东侧通道的灾后水道示意图' },
+      coverNote: '灰橡镇 · 水闸示意',
+      brief: '洪水之后，镇上少了一个人，也少了一场钟声。你怎么接近水闸，会改变救援；你如何处置证词，会改变后续故事。',
       highlights: ['调查洪水后失踪者的下落', '在举盾救援与阀门泄压之间选择路线', '证词是否公开会改变后续剧情'],
       summary: '在灾后小镇寻找失踪者，让调查、救援和证词的选择影响后续剧情。',
       tags: ['RPG Maker MV', '分支叙事'],
-      links: [{ label: '查看源码', href: 'https://github.com/gangqipengye-hub/SwordAndMagic' }],
+      links: [
+        { label: '读开场剧本', href: 'https://github.com/gangqipengye-hub/SwordAndMagic/blob/main/剧本-那晚没有钟声.md' },
+        { label: '查看源码', href: 'https://github.com/gangqipengye-hub/SwordAndMagic' },
+      ],
     },
   ],
   contact: [], // 示例：{ label: '邮箱', href: 'mailto:hello@example.com' }
