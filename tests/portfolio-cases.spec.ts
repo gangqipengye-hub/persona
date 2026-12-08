@@ -44,3 +44,86 @@ test('Sword and Magic case keeps the rescue mystery and labels the script spoile
   await archive.getByRole('button', { name: '返回项目列表' }).click();
   await expect(page).toHaveURL(/#\/projects$/);
 });
+
+test('320px touch jumps to the decoded workbench and keeps the archive in browser history', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto('/portfolio.html');
+    await expect(page.locator('.boot-screen, [data-cover-entry]')).toHaveCount(0);
+    const opener = page.getByRole('link', { name: '打开项目档案：Kotomino' });
+    const illustration = opener.getByRole('img');
+    await illustration.evaluate((node) => (node as HTMLImageElement).decode());
+    await illustration.tap();
+
+    const archive = page.getByRole('dialog', { name: 'Kotomino' });
+    const jump = archive.getByRole('button', { name: '看证据' });
+    await expect(jump).toBeInViewport({ ratio: 1 });
+    expect((await jump.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const archiveURL = page.url();
+    const homePosition = await page.evaluate(() => window.scrollY);
+    await jump.tap();
+
+    const evidence = archive.getByRole('region', { name: '你可以看什么' });
+    const heading = evidence.getByRole('heading', { name: '你可以看什么' });
+    await expect(heading).toBeFocused();
+    await expect(jump).toHaveAttribute('aria-controls', (await evidence.getAttribute('id'))!);
+    const exhibit = evidence.locator('figure img');
+    await exhibit.evaluate((node) => (node as HTMLImageElement).decode());
+    await expect(exhibit).toBeInViewport({ ratio: 1 });
+    await expect(evidence.getByRole('link', { name: '核对网页工作台原图' })).toBeInViewport({ ratio: 1 });
+    const rail = (await archive.locator('.work-detail__index').boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(rail.y + rail.height);
+    expect(await archive.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => window.scrollY)).toBe(homePosition);
+    await expect(page).toHaveURL(archiveURL);
+
+    await page.goBack();
+    await expect(archive).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await page.goForward();
+    await expect(archive.getByRole('button', { name: '返回首页' })).toBeFocused();
+    await expect(jump).toBeInViewport({ ratio: 1 });
+  } finally { await context.close(); }
+});
+
+test('an image-only case traps Tab and hides its evidence shortcut if the image fails', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/src/portfolio/portfolio.config.ts', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: 'export const portfolio = ' + JSON.stringify({
+      brand: 'TEST', headline: '我的作品', introduction: '',
+      projects: [{
+        title: '只附截图的档案', kind: '工具', summary: '', slug: 'missing-exhibit',
+        caseStudy: { problem: '记录一个流程。' },
+        exhibit: { src: 'assets/unavailable-exhibit.webp', alt: '流程截图', caption: '截图' },
+      }],
+    }) }));
+  let failImage!: () => void;
+  const waitToFail = new Promise<void>((resolve) => { failImage = resolve; });
+  await page.route('**/assets/unavailable-exhibit.webp', async (route) => {
+    await waitToFail;
+    await route.abort();
+  });
+  try {
+    await page.goto('/portfolio.html#/projects/missing-exhibit');
+    await expect(page.locator('.boot-screen, [data-cover-entry]')).toHaveCount(0);
+    const archive = page.getByRole('dialog', { name: '只附截图的档案' });
+    const close = archive.getByRole('button', { name: '返回项目列表' });
+    await expect(close).toBeFocused();
+    const jump = archive.getByRole('button', { name: '看证据' });
+    const heading = archive.getByRole('heading', { name: '你可以看什么' });
+    await jump.click();
+    await expect(heading).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await jump.click();
+    await expect(heading).toBeFocused();
+    failImage();
+    await expect(heading).toHaveCount(0);
+    await expect(jump).toHaveCount(0);
+    await expect(close).toBeFocused();
+    await expect(archive.getByText('记录一个流程。')).toBeVisible();
+  } finally { failImage(); }
+});

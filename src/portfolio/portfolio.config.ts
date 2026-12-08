@@ -82,7 +82,7 @@ export const portfolio: PortfolioConfig = {
         implementation: [
           '在左侧输入二阶矩阵，点「开始计算」，再从右侧切到图解。用截图里这组输入拖动滑块，可以看到方格的横边被拉长，竖边向右倾斜。',
         ],
-        verification: '下面这张图来自网页工作台，公开原图和源码可以对照。项目说明列出了 Android 的截图导入功能，真机实测待核验。',
+        verification: 'Android 的截图导入见项目说明，真机实测待核验。',
         evidence: [
           {
             label: '核对网页工作台原图',

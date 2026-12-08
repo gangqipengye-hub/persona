@@ -263,6 +263,7 @@ test('a 320px first screen presents the introduction and action before the artwo
   const page = await context.newPage();
   try {
     await page.goto('/portfolio.html');
+    await expect(page.locator('.boot-screen, [data-cover-entry]')).toHaveCount(0);
     const lead = page.locator('.portfolio-home__lead');
     const primary = page.getByRole('button', { name: '看精选作品' });
     await expect(lead).toBeInViewport({ ratio: 1 });
@@ -277,7 +278,9 @@ test('a 320px first screen presents the introduction and action before the artwo
     const dialog = page.getByRole('dialog', { name: 'Kotomino' });
     await expect(dialog.getByRole('heading', { name: '我为什么做' })).toBeVisible();
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await dialog.getByRole('button', { name: '返回首页' }).tap();
+    const close = dialog.getByRole('button', { name: '返回首页' });
+    await expect(close).toBeFocused();
+    await close.tap();
     await expect(opener).toBeFocused();
     await expect(page.getByRole('tab', { name: 'Kotomino' })).toHaveAttribute('aria-selected', 'true');
   } finally { await context.close(); }
@@ -321,6 +324,7 @@ test('a new template with no name, portrait, artwork, contact or evidence keeps 
       contact: [],
     }) }));
   await page.goto('/portfolio.html');
+  await expect(page.locator('.boot-screen, [data-cover-entry]')).toHaveCount(0);
   await expect(page.getByText('我制作整理资料的小工具。', { exact: true })).toBeVisible();
   await expect(page.locator('.portfolio-home__byline, .featured-work__frame')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('undefined');
@@ -333,7 +337,10 @@ test('a new template with no name, portrait, artwork, contact or evidence keeps 
   const archive = page.getByRole('dialog', { name: '资料索引' });
   await expect(archive.getByRole('heading', { level: 3 })).toHaveText(['我为什么做', '我做了什么']);
   await expect(archive.locator('figure, .work-cover, .work-links')).toHaveCount(0);
+  await expect(archive.getByRole('button', { name: '看证据' })).toHaveCount(0);
   await expect(archive.getByText('空证据区域')).toHaveCount(0);
-  await archive.getByRole('button', { name: '返回首页' }).click();
+  const close = archive.getByRole('button', { name: '返回首页' });
+  await expect(close).toBeFocused();
+  await close.click();
   await expect(opener).toBeFocused();
 });

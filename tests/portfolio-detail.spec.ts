@@ -102,9 +102,16 @@ test('archive owns keyboard focus and blocks the site index shortcut until it cl
   await page.keyboard.press('m');
   await page.locator('.skip-link').focus();
   await expect(close).toBeFocused();
+  const jump = archive.getByRole('button', { name: '看证据' });
+  await page.keyboard.press('Tab');
+  await expect(jump).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(archive.getByRole('heading', { name: '你可以看什么' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(source).toBeFocused();
   await expect(page.locator('.index-panel')).toHaveCount(0);
+  await page.keyboard.press('Shift+Tab');
+  await expect(jump).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(close).toBeFocused();
   await page.keyboard.press('Escape');

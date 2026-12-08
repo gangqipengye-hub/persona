@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
+import { StrictMode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { createHashRouter, Link, Navigate, RouterProvider, useLocation, useNavigate, useParams, type Location } from 'react-router-dom';
@@ -410,6 +410,8 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
   closeLabel?: string;
 }) {
   const dialogRef = useRef<HTMLElement>(null);
+  const evidenceHeading = useRef<HTMLHeadingElement>(null);
+  const evidenceId = useId();
   const present = useIsPresent();
   const reduced = usePrefersReducedMotion();
   useFocusTrap(dialogRef, present, onClose);
@@ -417,17 +419,25 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
   const [exhibitFailed, setExhibitFailed] = useState(false);
   const exhibit = project.exhibit;
   const exhibitSrc = localAsset(exhibit?.src);
-  const exhibitFigure = exhibit && exhibitSrc && !exhibitFailed && <figure className="work-detail__exhibit">
-    <img src={exhibitSrc} alt={exhibit.alt} width="1200" height="794" loading="lazy" onError={() => setExhibitFailed(true)} />
-    {filled(exhibit.caption) && <figcaption>{exhibit.caption}</figcaption>}
-  </figure>;
   const actions = usableLinks(project.links);
   const study = project.caseStudy;
   const problem = study?.problem?.trim();
   const implementation = study?.implementation?.filter(filled) ?? [];
   const verification = study?.verification?.trim();
   const evidence = [...usableLinks(study?.evidence), ...actions];
-  const showCase = Boolean(study && (problem || implementation.length || exhibitFigure || evidence.length));
+  const exhibitFigure = exhibit && exhibitSrc && !exhibitFailed && <figure className="work-detail__exhibit">
+    <img src={exhibitSrc} alt={exhibit.alt} width="1200" height="794" loading="lazy" onError={() => {
+      const focused = document.activeElement;
+      const shortcutFocused = focused?.getAttribute('aria-controls') === evidenceId;
+      if (!evidence.length && (focused === evidenceHeading.current || shortcutFocused)) {
+        dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+      }
+      setExhibitFailed(true);
+    }} />
+    {filled(exhibit.caption) && <figcaption>{exhibit.caption}</figcaption>}
+  </figure>;
+  const showEvidence = Boolean(exhibitFigure || evidence.length);
+  const showCase = Boolean(study && (problem || implementation.length || showEvidence));
   const summary = project.brief?.trim() || project.summary.trim();
   const highlights = project.highlights?.filter(filled) ?? [];
   const intro = (
@@ -437,6 +447,11 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
         <h2 id="project-detail-title">{project.title}</h2>
         {!showCase && summary && <p className="work-detail__summary">{summary}</p>}
       </div>
+      {showCase && showEvidence && <button type="button" className="work-case__jump" aria-controls={evidenceId} onClick={() => {
+        const heading = evidenceHeading.current;
+        heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        heading?.focus({ preventScroll: true });
+      }}>看证据 <ChevronDown /></button>}
       {!showCase && actions.length > 0 && <div className="work-detail__actions">
         <span aria-hidden="true">项目链接</span>
         <div className="work-links">{actions.map((link, i) => (
@@ -470,13 +485,13 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
               <h3>我做了什么</h3>
               {implementation.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
             </section>}
-            {(exhibitFigure || evidence.length > 0) && <section className="work-case__section">
-              <h3>你可以看什么</h3>
-              {verification && <p>{verification}</p>}
+            {showEvidence && <section className="work-case__section" id={evidenceId} aria-labelledby={evidenceId + '-title'}>
+              <h3 ref={evidenceHeading} id={evidenceId + '-title'} tabIndex={evidence.length > 0 ? -1 : 0}>你可以看什么</h3>
               {exhibitFigure}
               {evidence.length > 0 && <div className="work-links">{evidence.map((link, i) => (
                 <a key={link.href + i} href={link.href}>{link.label} <ArrowUpRight /></a>
               ))}</div>}
+              {verification && <p>{verification}</p>}
             </section>}
           </div> : <>
             {intro}
