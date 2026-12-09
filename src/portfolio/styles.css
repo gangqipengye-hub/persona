@@ -273,3 +273,28 @@ html.pc-project-open { overflow: hidden; }
 .work-case__section .work-detail__exhibit figcaption { font-size: .88rem; line-height: 1.5; }
 .work-case__section .work-links { gap: .15em 1.35em; }
 .work-case__section .work-links a { min-width: 0; max-width: 100%; }
+
+.work-case__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid #69525f;
+}
+.work-case__top svg { transform: rotate(180deg); }
+.work-case__next {
+  max-width: 100%;
+  margin-inline-start: auto;
+  color: #1b151a;
+  background: var(--work-accent, #ffd0d7);
+  text-decoration: none;
+}
+.work-case__next:hover { color: #1b151a; background: #fff5ed; }
+
+@media (max-width: 420px) {
+  .work-case__footer > * {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

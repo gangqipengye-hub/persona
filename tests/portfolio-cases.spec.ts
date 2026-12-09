@@ -14,8 +14,8 @@ test('MeTube case uses public evidence and labels its illustration', async ({ pa
   await expect(archive.locator('.work-cover__code')).toContainText('界面示意');
   await expect(archive.locator('.work-detail__exhibit')).toHaveCount(0);
   await expect(archive.getByText(/标记开始和结束时间，加入合集并保存/)).toBeVisible();
-  await expect(archive.getByRole('link')).toHaveCount(3);
-  const evidence = archive.getByRole('heading', { name: '你可以看什么' }).locator('..');
+  const evidence = archive.getByRole('region', { name: '你可以看什么' });
+  await expect(evidence.getByRole('link')).toHaveCount(3);
   await expect(evidence.getByRole('link').first()).toHaveAttribute(
     'href', 'https://github.com/gangqipengye-hub/MeTube-Public/blob/main/src/main/webapp/static/js/clip-collections.js',
   );
@@ -80,12 +80,69 @@ test('320px touch jumps to the decoded workbench and keeps the archive in browse
     expect(await page.evaluate(() => window.scrollY)).toBe(homePosition);
     await expect(page).toHaveURL(archiveURL);
 
+    const historyLength = await page.evaluate(() => window.history.length);
+    const backToTop = archive.getByRole('button', { name: '回到档案开头', exact: true });
+    await expect(backToTop).toBeVisible();
+    await expect.poll(() => archive.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    await backToTop.tap();
+    await expect(archive.getByRole('heading', { level: 2, name: 'Kotomino' })).toBeFocused();
+    await expect.poll(() => archive.evaluate((node) => node.scrollTop)).toBe(0);
+    expect(await page.evaluate(() => window.history.length)).toBe(historyLength);
+    expect(await page.evaluate(() => window.scrollY)).toBe(homePosition);
+    await expect(page).toHaveURL(archiveURL);
+
     await page.goBack();
     await expect(archive).toHaveCount(0);
     await expect(opener).toBeFocused();
     await page.goForward();
     await expect(archive.getByRole('button', { name: '返回首页' })).toBeFocused();
     await expect(jump).toBeInViewport({ ratio: 1 });
+  } finally { await context.close(); }
+});
+
+test('featured case continuation replaces the archive and preserves the original home opener', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto('/portfolio.html');
+    await expect(page.locator('.boot-screen, [data-cover-entry]')).toHaveCount(0);
+    const homeURL = page.url();
+    const opener = page.getByRole('link', { name: '打开项目档案：Kotomino' });
+    const illustration = opener.getByRole('img');
+    await illustration.evaluate((node) => (node as HTMLImageElement).decode());
+    await illustration.tap();
+
+    const kotomino = page.getByRole('dialog', { name: 'Kotomino' });
+    const metube = page.getByRole('dialog', { name: 'MeTube' });
+    const nextMeTube = kotomino.getByRole('link', { name: /^下一件\s*：\s*MeTube$/ });
+    const historyLength = await page.evaluate(() => window.history.length);
+    const homePosition = await page.evaluate(() => window.scrollY);
+    await expect(nextMeTube).toHaveAttribute('href', '#/projects/metube');
+    await nextMeTube.tap();
+    await expect(page).toHaveURL(/#\/projects\/metube$/);
+    await expect(metube.getByRole('button', { name: '返回首页' })).toBeFocused();
+    await expect(kotomino).toHaveCount(0);
+    expect(await page.evaluate(() => window.history.length)).toBe(historyLength);
+
+    await page.goBack();
+    await expect(page).toHaveURL(homeURL);
+    await expect(opener).toBeFocused();
+    await expect(page.getByRole('tab', { name: 'Kotomino' })).toHaveAttribute('aria-selected', 'true');
+    expect(await page.evaluate(() => window.scrollY)).toBe(homePosition);
+
+    await page.goForward();
+    await expect(metube.getByRole('button', { name: '返回首页' })).toBeFocused();
+    const nextSword = metube.getByRole('link', { name: /^下一件\s*：\s*剑与魔法$/ });
+    await nextSword.tap();
+    const sword = page.getByRole('dialog', { name: '剑与魔法：黑·天际线' });
+    await expect(sword.getByRole('button', { name: '返回首页' })).toBeFocused();
+    await expect(sword.getByRole('link', { name: /^下一件/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(homeURL);
+    await expect(opener).toBeFocused();
+    await expect(page.getByRole('tab', { name: 'Kotomino' })).toHaveAttribute('aria-selected', 'true');
   } finally { await context.close(); }
 });
 
@@ -116,6 +173,8 @@ test('an image-only case traps Tab and hides its evidence shortcut if the image 
     const heading = archive.getByRole('heading', { name: '你可以看什么' });
     await jump.click();
     await expect(heading).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(archive.getByRole('button', { name: '回到档案开头', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
     await jump.click();

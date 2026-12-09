@@ -65,7 +65,7 @@ const featuredProjects = [...new Set(data.featuredProjects ?? routedProjects.key
   return project ? [{ slug, project }] : [];
 });
 const isValidDetailPath = (path: string) => path.startsWith('/projects/') && routedProjects.has(path.slice('/projects/'.length));
-type FeaturedOrigin = { homeKey: string; scrollY: number };
+type FeaturedOrigin = { homeKey: string; scrollY: number; openerSlug?: string };
 type FeaturedArchive = { slug: string; project: PortfolioProject; origin: FeaturedOrigin };
 
 function readFeaturedArchive(location: Location): FeaturedArchive | undefined {
@@ -80,10 +80,13 @@ function readFeaturedArchive(location: Location): FeaturedArchive | undefined {
 const matchesFeaturedHome = (home: Location, detail: Location) =>
   home.pathname === '/' && readFeaturedArchive(detail)?.origin.homeKey === home.key;
 
-const isInlineNavigation: InlineNavigation = (from, to) =>
-  (from.pathname === '/projects' && isValidDetailPath(to.pathname)) ||
-  (to.pathname === '/projects' && isValidDetailPath(from.pathname)) ||
-  matchesFeaturedHome(from, to) || matchesFeaturedHome(to, from);
+const isInlineNavigation: InlineNavigation = (from, to) => {
+  if ((from.pathname === '/projects' && isValidDetailPath(to.pathname)) ||
+      (to.pathname === '/projects' && isValidDetailPath(from.pathname)) ||
+      matchesFeaturedHome(from, to) || matchesFeaturedHome(to, from)) return true;
+  const homeKey = readFeaturedArchive(from)?.origin.homeKey;
+  return homeKey !== undefined && readFeaturedArchive(to)?.origin.homeKey === homeKey;
+};
 const ownerName = data.name?.trim() ?? '';
 const biography = (data.biography ?? []).filter(filled);
 const contact = usableLinks(data.contact, true);
@@ -281,6 +284,8 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
   const returnOrigin = useRef<FeaturedOrigin | null>(null);
   const closing = useRef(false);
   const origin = archive?.origin;
+  const openerSlug = archive?.origin.openerSlug ?? archive?.slug;
+  const nextFeatured = archive && featuredProjects[featuredProjects.findIndex(({ slug }) => slug === archive.slug) + 1];
 
   useManualScrollRestoration();
   useArchiveScrollLock(Boolean(archive));
@@ -328,7 +333,7 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
             </div>}
           </section>
           {featured
-            ? <FeaturedWork archiveSlug={archive?.slug} heading={showcaseHeading} opener={opener} reduced={reduced} />
+            ? <FeaturedWork archiveSlug={openerSlug} heading={showcaseHeading} opener={opener} reduced={reduced} />
             : portrait && <div className="home__right portfolio-home__portrait">
               <Stage about={!!biography.length} portrait={portrait} onError={() => setPortraitFailed(true)} />
             </div>}
@@ -337,7 +342,9 @@ function Home({ archive }: { archive?: FeaturedArchive }) {
       </PageShell>
       <AnimatePresence onExitComplete={restoreOpener}>
         {archive && <ProjectDetail key={archive.slug} project={archive.project} index={projects.indexOf(archive.project) + 1}
-          shared={reduced ? undefined : featuredCover(archive.slug)} onClose={close} closeLabel="返回首页" />}
+          shared={!reduced && archive.slug === openerSlug ? featuredCover(archive.slug) : undefined}
+          nextFeatured={nextFeatured && { ...nextFeatured, origin: { ...archive.origin, openerSlug } }}
+          onClose={close} closeLabel="返回首页" />}
       </AnimatePresence>
     </LayoutGroup>
   );
@@ -405,12 +412,15 @@ function ProjectCard({ project, index, reduced, onOpen }: {
   );
 }
 
-function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回项目列表' }: ProjectViewProps & {
+function ProjectDetail({ project, index, shared, nextFeatured, onClose, closeLabel = '返回项目列表' }: ProjectViewProps & {
+  nextFeatured?: FeaturedArchive;
   onClose: () => void;
   closeLabel?: string;
 }) {
   const dialogRef = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const evidenceHeading = useRef<HTMLHeadingElement>(null);
+  const titleId = useId();
   const evidenceId = useId();
   const present = useIsPresent();
   const reduced = usePrefersReducedMotion();
@@ -428,7 +438,8 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
   const exhibitFigure = exhibit && exhibitSrc && !exhibitFailed && <figure className="work-detail__exhibit">
     <img src={exhibitSrc} alt={exhibit.alt} width="1200" height="794" loading="lazy" onError={() => {
       const focused = document.activeElement;
-      const shortcutFocused = focused?.getAttribute('aria-controls') === evidenceId;
+      const shortcutTarget = focused?.getAttribute('aria-controls');
+      const shortcutFocused = shortcutTarget === evidenceId || shortcutTarget === titleId;
       if (!evidence.length && (focused === evidenceHeading.current || shortcutFocused)) {
         dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
       }
@@ -444,7 +455,7 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
     <header className={showCase ? 'work-detail__intro work-case__intro' : 'work-detail__intro'}>
       <div>
         {filled(project.kind) && <p className="work-detail__kind">{project.kind}</p>}
-        <h2 id="project-detail-title">{project.title}</h2>
+        <h2 id={titleId} ref={title} tabIndex={-1}>{project.title}</h2>
         {!showCase && summary && <p className="work-detail__summary">{summary}</p>}
       </div>
       {showCase && showEvidence && <button type="button" className="work-case__jump" aria-controls={evidenceId} onClick={() => {
@@ -460,6 +471,18 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
       </div>}
     </header>
   );
+  const footer = ((showCase && showEvidence) || nextFeatured) && (
+    <footer className="work-case__footer">
+      {showCase && showEvidence && <button type="button" className="work-case__jump work-case__top" aria-controls={titleId} onClick={() => {
+        dialogRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+        title.current?.focus({ preventScroll: true });
+      }}>回到档案开头 <ChevronDown /></button>}
+      {nextFeatured && <Link className="work-case__jump work-case__next" replace to={projectPath(nextFeatured.slug)}
+        state={{ featuredOrigin: nextFeatured.origin }}>
+        下一件：{nextFeatured.project.featureLabel?.trim() || nextFeatured.project.title} <ArrowUpRight />
+      </Link>}
+    </footer>
+  );
   return createPortal(
     <motion.div className="work-detail" layoutRoot style={{ '--work-accent': projectAccent(project) } as CSSProperties}
       aria-hidden={!present} inert={!present}
@@ -467,7 +490,7 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
       transition={{ duration: reduced ? 0 : 0.24 }}>
       <button className="work-detail__scrim" type="button" aria-label="关闭项目详情" tabIndex={-1} onClick={onClose} />
       <motion.section className={showCase ? 'work-detail__panel work-detail__panel--case' : 'work-detail__panel'}
-        ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" layoutScroll>
+        ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} layoutScroll>
         <div className="work-detail__index"><span>作品档案 <b>{number(index)}</b></span>
           <button type="button" data-autofocus onClick={onClose}>← <span>{closeLabel}</span></button>
         </div>
@@ -493,6 +516,7 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
               ))}</div>}
               {verification && <p>{verification}</p>}
             </section>}
+            {footer}
           </div> : <>
             {intro}
             {highlights.length > 0 && <section className="work-detail__features" aria-label="项目亮点">
@@ -502,6 +526,7 @@ function ProjectDetail({ project, index, shared, onClose, closeLabel = '返回�
               </ol>
             </section>}
             {exhibitFigure}
+            {footer}
           </>}
         </motion.div>
       </motion.section>

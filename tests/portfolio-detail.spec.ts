@@ -79,6 +79,7 @@ test('direct link and unknown project keep normal reading and navigation in redu
   await expect(page.locator('.boot-screen')).toHaveCount(0);
   const dialog = page.getByRole('dialog', { name: 'MeTube' });
   await expect(dialog.getByRole('link', { name: '查看公开源码' })).toHaveAttribute('href', /MeTube-Public$/);
+  await expect(dialog.getByRole('link', { name: /^下一件/ })).toHaveCount(0);
   await expect(dialog.locator('.work-cover--hero')).toHaveCSS('transform', 'none');
   await dialog.getByRole('button', { name: '返回项目列表' }).click();
   await expect(page).toHaveURL(/#\/projects$/);
